@@ -302,10 +302,11 @@ Constants:
 
 ### Control flow
 
-- `identity`: Immediately returns whatever is pyped into it. Equivalent to `{it
-  |> that}`. If you're using `identity`, you'll almost certainly be passing it
-  around rather than pyping directly into it, because it does literally nothing
-  if you just use it in the middle of a pypeline like `5 |> identity |> print`.
+- `id`: The identity function; immediately returns whatever is pyped into it.
+  Equivalent to `{it |> that}`. If you're using `id`, you'll almost certainly be
+  passing it around rather than pyping directly into it, because it does
+  literally nothing if you just use it in the middle of a pypeline like `5 |> id
+  |> print`.
 - `thunk`: Converts a value into a [thunk](https://en.wikipedia.org/wiki/Thunk):
   a tank which doesn't reference its `it` and just returns the original value.
   If you pair `thunk` with `exec` in a pypeline, they cancel out: `5 |> thunk |>
@@ -323,7 +324,7 @@ $fib
 		<| (it |> (1 |> sub) |> $fib)
 		|> ((it |> (2 |> sub) |> $fib) |> add)
 	}
-	|> (identity |> branchWith)
+	|> (id |> branchWith)
 )
 
 (0 |> (20 |> range))
@@ -352,7 +353,7 @@ evaluates.
 		<| (it |> (1 |> sub) |> $fib)
 		|> ((it |> (2 |> sub) |> $fib) |> add)
 	}
-	|> (identity |> branchWith)
+	|> (id |> branchWith)
 )
 ```
 
@@ -362,10 +363,10 @@ an onFalse tank, and a predicate tank (in that order), and outputs a tank which
 takes an input, then applies it to either the onTrue or onFalse tank, depending
 on whether the predicate returns true or false.
 
-In this case, the onTrue tank is `identity`, which is a builtin which just
-returns whatever input you give it. The onFalse tank adds together the result of
-`$fib` with n-1 and n-2. And remember that the predicate is the `(1 |> lte)`
-from earlier.
+In this case, the onTrue tank is `id`, which is a builtin which just returns
+whatever input you give it. The onFalse tank adds together the result of `$fib`
+with n-1 and n-2. And remember that the predicate is the `(1 |> lte)` from
+earlier.
 
 ```pype
 (0 |> (20 |> range))

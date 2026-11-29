@@ -227,7 +227,7 @@ export const or = (b) => (a) => a || b;
 //
 
 /** @type {<T>(data: T) => T} */
-export const identity = (data) => data;
+export const id = (data) => data;
 
 /** @type {<T>(data: T) => (it: undefined) => T} */
 export const thunk = (data) => (it) => data;

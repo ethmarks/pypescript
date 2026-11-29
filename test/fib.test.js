@@ -8,7 +8,7 @@ $fib
 		<| (it |> (1 |> sub) |> $fib)
 		|> ((it |> (2 |> sub) |> $fib) |> add)
 	}
-	|> (identity |> branchWith)
+	|> (id |> branchWith)
 )
 
 % 0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377, 610, 987, 1597, 2584, 4181
@@ -20,7 +20,7 @@ $fib
 
 _.__valve(
   "fib",
-  _.branchWith(_.identity)((it) => {
+  _.branchWith(_.id)((it) => {
     return _.add(_.read("fib")(_.sub(2)(it)))(
       _.read("fib")(_.sub(1)(it)),
     );
