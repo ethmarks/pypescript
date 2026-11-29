@@ -52,6 +52,62 @@ export const peek = (data) => {
   return data;
 };
 
+/**
+ * Adding a correct type to this would be really really complicated and I have
+ * no idea how to do it lol, so this type is just an approximation. I'll give a
+ * usage example instead.
+ *
+ * @typedef {(n: number) => (func: (...args: any[]) => any) => (a: any) => any} CurryBuiltin
+ * @type {CurryBuiltin}
+ *
+ * @example
+ *
+ * 	const subThree = (a, b, c) => (a - b) - c;
+ * 	const subThreeCurriedL = curryl(3)(subThree);
+ * 	console.log(subThree(5,2,1) === subThreeCurriedL(5)(2)(1)); // true
+ */
+export const curryl = (n) => (func) => {
+  return function curried(...args) {
+    if (args.length >= n) return func(...args);
+    return (nextArg) => curried(...args, nextArg);
+  };
+};
+
+/**
+ * Adding a correct type to this would be really really complicated and I have
+ * no idea how to do it lol, so this type is just an approximation. I'll give a
+ * usage example instead.
+ *
+ * @type {CurryBuiltin}
+ *
+ * @example
+ *
+ * 	const subThree = (a, b, c) => (a - b) - c;
+ * 	const subThreeCurriedR = curryr(3)(subThree);
+ * 	console.log(subThree(5,2,1) === subThreeCurriedR(1)(2)(5)); // true
+ */
+export const curryr = (n) => (func) => {
+  return function curried(...args) {
+    if (args.length >= n) return func(...args);
+    return (nextArg) => curried(nextArg, ...args);
+  };
+};
+
+/**
+ * Adding a correct type to this would be really really complicated and I have
+ * no idea how to do it lol, so this type is just an approximation. I'll give a
+ * usage example instead.
+ *
+ * @type {CurryBuiltin}
+ *
+ * @example
+ *
+ * 	const subThree = (a, b, c) => (a - b) - c;
+ * 	const subThreeCurried = curry(3)(subThree);
+ * 	console.log(subThree(5,2,1) === subThreeCurried(5)(2)(1)); // true
+ */
+export const curry = curryl;
+
 //
 // MATH STUFF
 //
