@@ -1,4 +1,4 @@
-import * as _ from "../preamble.js";
+import * as _ from "../src/preamble.js";
 
 /**
 $fib
