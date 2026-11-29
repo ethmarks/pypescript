@@ -222,6 +222,18 @@ builtins and their exact implementations in [`preamble.js`](./src/preamble.js).
   scenes.
 - `peek`: Exactly the same as `print`, but it returns the original value, so you
   can put it in the middle of a pypeline.
+- `curry`: Transforms a polyadic function into a curried tank. Since it's
+  impossible to define, invoke, or express polyadic tanks in Pypescript, this is
+  exclusively for default JavaScript functions and external library functions.
+  It's a curried binary function; the first argument is the number of arguments
+  that the function has (`number`), and the second argument is the polyadic
+  function which you want to curry-ify. Note that by default, it preserves the
+  argument order of the function, which means that the first argument is the
+  base and the second argument is the exponent, which is the opposite of the
+  data-last approach of most of Pypescript builtins. If you want to make it
+  data-last, you can use `curryr` (curry right). Example: `2 |> (5 |> (Math.pow
+  |> (2 |> curry)))` will compute 5^2 using `Math.pow` rather than the built-in
+  `pow` tank.
 
 ### Math
 
