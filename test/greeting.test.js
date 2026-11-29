@@ -1,3 +1,5 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
 import * as _ from "../src/preamble.js";
 
 /**
@@ -17,18 +19,27 @@ $greet <| {
 "Ethan" |> (42 |> $greet) |> print
 */
 
-_.__valve("greet", (it) => {
-  _.__valve("number", it);
-  return (it) => {
-    _.__valve("name", it);
+function transpiled() {
+  _.__valve("greet", (it) => {
+    _.__valve("number", it);
+    return (it) => {
+      _.__valve("name", it);
 
-    return _.fold(_.add)("")([
-      "Hi ",
-      _.read("name"),
-      "! Your number is ",
-      _.read("number"),
-    ]);
-  };
+      return _.fold(_.add)("")([
+        "Hi ",
+        _.read("name"),
+        "! Your number is ",
+        _.read("number"),
+      ]);
+    };
+  });
+
+  // should be _.print() instead of return
+  return (_.__valve("greet", 42)("Ethan"));
+}
+
+const answer = "Hi Ethan! Your number is 42";
+
+test("Greeting", () => {
+  assert.equal(transpiled(), answer);
 });
-
-_.print(_.__valve("greet", 42)("Ethan"));
