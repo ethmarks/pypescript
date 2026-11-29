@@ -114,8 +114,7 @@ of every tank the same name: `it`. Whatever is pyped into a tank, you can access
 it as `it`.
 
 To return a value from a tank, pype it into `that`. `that` uses JavaScript
-`return` behind the scenes, so you can use `that` to do early returns for
-control flow.
+`return` behind the scenes.
 
 On the usage side, this eliminates the need to specify argument order, which
 means there's no need to use parentheses to call a tank. Just pype the value
@@ -311,6 +310,37 @@ Constants:
   a tank which doesn't reference its `it` and just returns the original value.
   If you pair `thunk` with `exec` in a pypeline, they cancel out: `5 |> thunk |>
   exec |> print`.
+- `cond`: Condition; chooses between two values. Curried ternary function, which
+  takes onTrue (`any`), then onFalse (`any`), and finally bool (`boolean`). If
+  the condition is false, it returns the value of onFalse, and if the condition
+  is true, it returns the value of onTrue. Example: `$checkScore |> exec |>
+  ("you lose!" |> ("you win!" |> cond))`.
+- `branch`: Chooses between two nullary tanks and executes the chosen tank.
+  Equivalent to `cond |> exec`. Curried ternary function, which takes onTrue
+  (`(it: undefined) => any`), then onFalse (`(it: undefined) => any`), and
+  finally bool (`boolean`). If the condition is false, it executes and returns
+  the result of onFalse, and if the condition is true, it executes and returns
+  the result of onTrue. Example: `$checkScore |> exec |> ($handleLose |>
+  ($handleWin |> branch))`.
+- `branchWith`: Uses a value to choose between two tanks, then pypes the same
+  value into the chosen tank. Curried quaternary function, which takes onTrue
+  (`(it: any) => any`), then onFalse (`(it: any) => any`), then predicate (`(it:
+  any) => boolean`), and finally value (`any`). It pipes the value into the
+  predicate, then uses the result to decide between onFalse and onTrue, then
+  passes the value into whichever it decides, then returns the result.
+  Equivalent to `{it |> (it |> cond) |> that}`. Example: `$score |> ($checkScore
+  |> ($printLosingScore |> ($printWinningScore |> branchWith)))`.
+- `when`: Executes a nullary tank when a condition is met. Only useful for side
+  effects, since it doesn't return anything. Curried binary function, which
+  takes tank (`(it: undefined) => undefined`), then bool (`boolean`). Executes
+  the tank if bool is true. Example: `$checkScore |> exec |> (("you win!" |>
+  print) |> when)`.
+- `repeat`: Executes a tank repeatedly a specified number of times. Only useful
+  for side effects, since it doesn't return anything. Curried binary function
+  which takes tank (`(it: number) => undefined`), then count (`number`). Runs a
+  for loop starting from 0 up to but not including count, and passes the current
+  iteration into tank. Example: `10 |> (print |> repeat)` will print every
+  integer from 0-9.
 
 ## Example
 

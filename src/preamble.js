@@ -232,21 +232,21 @@ export const id = (data) => data;
 /** @type {<T>(data: T) => (it: undefined) => T} */
 export const thunk = (data) => (it) => data;
 
-/** @type {<T>(onTrue: T) => <F>(onFalse: F) => (condition: boolean) => T | F} */
-export const cond = (onTrue) => (onFalse) => (condition) =>
-  condition ? onTrue : onFalse;
+/** @type {<T>(onTrue: T) => <F>(onFalse: F) => (bool: boolean) => T | F} */
+export const cond = (onTrue) => (onFalse) => (bool) => bool ? onTrue : onFalse;
 
-/** @type {<T>(onTrue: (it: undefined) => T) => <F>(onFalse: (it: undefined) => F) => (condition: boolean) => T | F} */
-export const branch = (onTrue) => (onFalse) => (condition) =>
-  condition ? onTrue(undefined) : onFalse(undefined);
+/** @type {<T>(onTrue: (it: undefined) => T) => <F>(onFalse: (it: undefined) => F) => (bool: boolean) => T | F} */
+export const branch = (onTrue) => (onFalse) => (bool) =>
+  bool ? onTrue(undefined) : onFalse(undefined);
 
 /** @type {<V,T,F>(onTrue: (it: V) => T) => (onFalse: (it: V) => F) => (predicate: (it: V) => boolean) => (val: V) => T | F} */
 export const branchWith = (onTrue) => (onFalse) => (predicate) => (val) =>
   predicate(val) ? onTrue(val) : onFalse(val);
 
-/** @type {<T>(tank: (it: undefined) => T) => (condition: boolean) => undefined | T} */
-export const when =
-  (tank) => (condition) => (condition ? tank(undefined) : undefined);
+/** @type {(tank: (it: undefined) => undefined) => (bool: boolean) => void} */
+export const when = (tank) => (bool) => {
+  if (bool) tank(undefined);
+};
 
 /** @type {(tank: (it: number) => undefined) => (count: number) => undefined} */
 export const repeat = (tank) => (count) => {
