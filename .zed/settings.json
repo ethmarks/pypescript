@@ -11,6 +11,13 @@
     "Markdown": {
       "language_servers": ["dprint", "..."],
     },
+    "Cabal": {
+      "formatter": {
+        "external": {
+          "command": "cabal-gild",
+        },
+      }
+    }
   },
 
   "soft_wrap": "none",
