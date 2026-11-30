@@ -36,5 +36,24 @@ describe("Core", () => {
   it("curry", () => {
     const subThreeCurried = _.curry(3)(subThree);
     assert.equal(subThree(5, 2, 1), subThreeCurried(5)(2)(1));
+
+    const functionWithDifferentlyTypedParams = (fn, num, str) =>
+      fn(
+        num.toString().split(""),
+        str,
+      );
+
+    const fn = (arr) => arr.join("");
+    const num = 55;
+    const str = "1";
+
+    const longFunctionNameCurried = _.curry(3)(
+      functionWithDifferentlyTypedParams,
+    );
+
+    assert.equal(
+      functionWithDifferentlyTypedParams(fn, num, str),
+      longFunctionNameCurried(fn)(num)(str),
+    );
   });
 });
