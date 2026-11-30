@@ -44,12 +44,22 @@ extra-doc-files: CHANGELOG.md
 
 -- Extra source files to be distributed with the package, such as examples, or a tutorial module.
 -- extra-source-files:
-common warnings
+common shared
   ghc-options: -Wall
+  -- Base language which the package is written in.
+  default-language: GHC2024
+  build-depends:
+    base ^>=4.20.2.0,
+    relude ^>=1.2.2.2,
+
+  -- from https://hackage.haskell.org/package/relude-1.2.2.2#mixins
+  mixins:
+    base hiding (Prelude),
+    relude,
+    relude (Relude as Prelude),
 
 library
-  -- Import common warning flags.
-  import: warnings
+  import: shared
   -- Modules exported by the library.
   exposed-modules: Pypescript
   -- Modules included in this library but not exported.
@@ -57,15 +67,11 @@ library
   -- LANGUAGE extensions used by modules in this package.
   -- other-extensions:
   -- Other library packages from which modules are imported.
-  build-depends: base ^>=4.20.2.0
   -- Directories containing source files.
   hs-source-dirs: src
-  -- Base language which the package is written in.
-  default-language: GHC2024
 
 executable pypescript
-  -- Import common warning flags.
-  import: warnings
+  import: shared
   -- .hs or .lhs file containing the Main module.
   main-is: Main.hs
   -- Modules included in this executable, other than Main.
@@ -73,20 +79,13 @@ executable pypescript
   -- LANGUAGE extensions used by modules in this package.
   -- other-extensions:
   -- Other library packages from which modules are imported.
-  build-depends:
-    base ^>=4.20.2.0,
-    pypescript,
-
+  build-depends: pypescript
   -- Directories containing source files.
   hs-source-dirs: app
-  -- Base language which the package is written in.
-  default-language: GHC2024
 
 test-suite pypescript-test
   -- Import common warning flags.
-  import: warnings
-  -- Base language which the package is written in.
-  default-language: GHC2024
+  import: shared
   -- Modules included in this executable, other than Main.
   -- other-modules:
   -- LANGUAGE extensions used by modules in this package.
@@ -98,6 +97,4 @@ test-suite pypescript-test
   -- The entrypoint to the test suite.
   main-is: Main.hs
   -- Test dependencies.
-  build-depends:
-    base ^>=4.20.2.0,
-    pypescript,
+  build-depends: pypescript
