@@ -54,6 +54,11 @@ tokenize input = go [] input
     go acc ('$' : rest) = go ((TokValve name) : acc) restrest
       where (name, restrest) = span isIdentChar rest
 
+    -- string literals
+    go acc ('"' : rest) = do
+      (str, restrest) <- readString rest
+      go (TokString str : acc) restrest
+
     go acc (c : rest)
       | isAlpha c = go ((TokIdent name) : acc) identRest
       | isDigit c = go ((TokNum num) : acc) numRest
@@ -61,3 +66,21 @@ tokenize input = go [] input
         where
           (name, identRest) = span isIdentChar (c: rest)
           (num, numRest) = span (\x -> isDigit x || x == '.') (c : rest)
+
+readString :: String -> Either String (String, String)
+readString input = go [] input
+  where
+    go _ [] = Left "no closing quote found"
+
+    -- once closing quote is found, return the quote body and what's left
+    go acc ('"' : rest) = Right (reverse acc, rest)
+
+    -- escape chars
+    go acc ('\\' : '"' : rest) = go ('"' : acc) rest
+    go acc ('\\' : '\\' : rest) = go ('\\' : acc) rest
+    go acc ('\\' : 'n' : rest) = go ('n' : acc) rest
+    go acc ('\\' : 't' : rest) = go ('t' : acc) rest
+    go _ ('\\' : c : _) = Left ("invalid escape: \\" ++ [c])
+
+    -- normal
+    go acc (c : rest) = go (c : acc) rest
