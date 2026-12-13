@@ -1,4 +1,4 @@
-module Pypescript (someFunc) where
+module Pypescript (transpile) where
 
-someFunc :: IO ()
-someFunc = putStrLn "someFunc"
+transpile :: String -> String
+transpile _ = "hi"

@@ -1,8 +1,10 @@
 module Main (main) where
 
-import qualified Pypescript (someFunc)
+import qualified Pypescript (transpile)
+
+input :: String
+input = "this"
 
 main :: IO ()
 main = do
-  putStrLn "Hello, Haskell!"
-  Pypescript.someFunc
+  putStrLn (Pypescript.transpile input)
