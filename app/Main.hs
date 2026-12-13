@@ -1,10 +1,10 @@
 module Main (main) where
 
-import qualified Pypescript (transpile)
-
-input :: String
-input = "this"
+-- import qualified Pypescript (transpile)
+import qualified Pypescript.Lexer (tokenize)
+import System.IO (getContents)
 
 main :: IO ()
 main = do
-  putStrLn (Pypescript.transpile input)
+  input <- getContents
+  print $ Pypescript.Lexer.tokenize input
