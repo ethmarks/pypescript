@@ -1,4 +1,4 @@
-module Pypescript.Parser (Expr(..), parse) where
+module Pypescript.Parser (Expr(..)) where
 
 import Pypescript.Lexer (Token(..))
 
@@ -12,10 +12,11 @@ data Expr
   | Joint Expr Expr
   deriving (Show, Eq)
 
--- parser is too hard; ill do it later
-parse :: [Token] -> Either String [Expr]
-parse tokens = go [] tokens
-  where
-    go :: [Expr] -> [Token] -> Either String [Expr]
-    go acc [] = Right (reverse acc)
-    go _ _ = Left "error"
+parseAtom :: [Token] -> Either String (Expr, [Token])
+parseAtom (TokNum num : rest) = Right ((NumLiteral num), rest)
+parseAtom (TokString str : rest) = Right ((StrLiteral str), rest)
+parseAtom (TokIdent name : rest) = Right ((Ident name), rest)
+parseAtom (TokValve name : rest) = Right ((Valve name), rest)
+parseAtom (TokBraceL : rest) = Right (Tank [], rest) -- [TODO]
+parseAtom (t:_) = Left ("non-atom was passed into parseAtom: " ++ show t)
+parseAtom _ = Left "expected more tokens in parseAtom"

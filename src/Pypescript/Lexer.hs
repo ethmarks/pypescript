@@ -3,8 +3,8 @@ module Pypescript.Lexer (Token(..), tokenize) where
 import Data.Char (isAlphaNum, isAlpha, isDigit)
 
 data Token
-  = TokPipe
-  | TokBackPipe
+  = TokPype
+  | TokBackPype
   | TokJoint
 
   | TokParenL
@@ -15,7 +15,7 @@ data Token
 
   | TokValve String
   | TokIdent String
-  | TokNum String
+  | TokNum Double
   | TokString String
   deriving (Show, Eq)
 
@@ -29,8 +29,8 @@ tokenize input = go [] input
     go acc [] = Right (reverse acc)
 
     -- multi-char special tokens
-    go acc ('|' : '>' : rest) = go (TokPipe : acc) rest
-    go acc ('<' : '|' : rest) = go (TokBackPipe : acc) rest
+    go acc ('|' : '>' : rest) = go (TokPype : acc) rest
+    go acc ('<' : '|' : rest) = go (TokBackPype : acc) rest
     go acc ('>' : '>' : rest) = go (TokJoint : acc) rest
 
     -- single char special tokens
@@ -55,12 +55,16 @@ tokenize input = go [] input
       go (TokString str : acc) restrest
 
     go acc (c : rest)
-      | isAlpha c = go ((TokIdent name) : acc) identRest
-      | isDigit c = go ((TokNum num) : acc) numRest
+      | isAlpha c =
+        let (name, identRest) = span isIdentChar (c: rest)
+        in go ((TokIdent name) : acc) identRest
+      | isDigit c = do
+        let (numStr, numRest) = span (\x -> isDigit x || x == '.') (c : rest)
+        num <- case readMaybe numStr of
+              Just x -> Right x
+              Nothing -> Left ("couldn't parse number: " ++ numStr)
+        go ((TokNum num) : acc) numRest
       | otherwise = Left ("error for some reason on char: " ++ [c])
-        where
-          (name, identRest) = span isIdentChar (c: rest)
-          (num, numRest) = span (\x -> isDigit x || x == '.') (c : rest)
 
 readString :: String -> Either String (String, String)
 readString input = go [] input
