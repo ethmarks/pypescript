@@ -2,11 +2,6 @@ module Pypescript.Lexer (Token(..), tokenize) where
 
 import Data.Char (isAlphaNum, isAlpha, isDigit)
 
-isIdentChar :: Char -> Bool
-isIdentChar '_' = True
-isIdentChar '-' = True
-isIdentChar c = isAlphaNum c
-
 data Token
   = TokPipe
   | TokBackPipe
@@ -84,3 +79,8 @@ readString input = go [] input
 
     -- normal
     go acc (c : rest) = go (c : acc) rest
+
+isIdentChar :: Char -> Bool
+isIdentChar '_' = True
+isIdentChar '-' = True
+isIdentChar c = isAlphaNum c
