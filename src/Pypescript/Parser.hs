@@ -16,15 +16,17 @@ type Program = [Expr]
 
 type ParseFn = [Token] -> Either String (Expr, [Token])
 
-parseAtom :: ParseFn
-parseAtom (TokNum num : rest) = Right ((NumLiteral num), rest)
-parseAtom (TokString str : rest) = Right ((StrLiteral str), rest)
-parseAtom (TokIdent name : rest) = Right ((Ident name), rest)
-parseAtom (TokValve name : rest) = Right ((Valve name), rest)
-parseAtom (TokBraceL : rest) = Right (Tank [], rest) -- [TODO]
-parseAtom (TokParenL : rest) = Left $ show rest -- [TODO]
-parseAtom (t : _) = Left ("non-atom was passed into parseAtom: " ++ show t)
-parseAtom _ = Left "expected more tokens in parseAtom"
+-- parses a leading (a leading atom followed by zero or more joints) followed by
+-- zero or more forward pypes
+parsePype :: ParseFn
+parsePype toks = parseJoint toks >>= go
+  where
+    go :: (Expr, [Token]) -> Either String (Expr, [Token])
+    go (acc, ts) = case skipNewlines ts of
+      (TokPype : afterPype) -> do
+        (next, rest) <- parseJoint afterPype
+        go (Pype acc next, rest)
+      _ -> Right (acc, ts)
 
 -- parses a leading atom followed by zero or more joints
 parseJoint :: ParseFn
@@ -36,6 +38,16 @@ parseJoint toks = parseAtom toks >>= go
         (next, rest) <- parseAtom afterJoint
         go (Joint acc next, rest)
       _ -> Right (acc, ts)
+
+parseAtom :: ParseFn
+parseAtom (TokNum num : rest) = Right ((NumLiteral num), rest)
+parseAtom (TokString str : rest) = Right ((StrLiteral str), rest)
+parseAtom (TokIdent name : rest) = Right ((Ident name), rest)
+parseAtom (TokValve name : rest) = Right ((Valve name), rest)
+parseAtom (TokBraceL : rest) = Right (Tank [], rest) -- [TODO]
+parseAtom (TokParenL : rest) = Left $ show rest -- [TODO]
+parseAtom (t : _) = Left ("non-atom was passed into parseAtom: " ++ show t)
+parseAtom _ = Left "expected more tokens in parseAtom"
 
 skipNewlines :: [Token] -> [Token]
 skipNewlines = dropWhile (== TokNewline)
