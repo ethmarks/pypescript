@@ -1,6 +1,6 @@
 module Pypescript.Emitter (emitProgram) where
 
-import Pypescript.Parser (Expr(..), Program)
+import Pypescript.Parser (Expr (..), Program)
 
 emitProgram :: Program -> Either String String
 emitProgram exprs = do
@@ -24,21 +24,24 @@ emit (Joint lhs rhs) = do
   emittedLhs <- emit lhs
   emittedRhs <- emit rhs
   Right ("__joint(" ++ emittedLhs ++ ", " ++ emittedRhs ++ ")")
-
 emit (Valve _) = Left "standalone valve detected"
-emit (Pype (Valve lhs) (Valve rhs)) = -- pyping from a valve into a valve
+emit (Pype (Valve lhs) (Valve rhs)) =
+  -- pyping from a valve into a valve
   Right ("__valve(\"" ++ lhs ++ "\", read(\"" ++ rhs ++ "\")")
-emit (Pype (Valve lhs) rhs) = do -- pyping FROM a valve into something
+emit (Pype (Valve lhs) rhs) = do
+  -- pyping FROM a valve into something
   emittedRhs <- emit rhs
   Right (emittedRhs ++ "(read(\"" ++ lhs ++ "\"))")
-emit (Pype lhs (Valve rhs)) = do -- pyping from something INTO a valve
+emit (Pype lhs (Valve rhs)) = do
+  -- pyping from something INTO a valve
   emittedLhs <- emit lhs
   Right ("__valve(\"" ++ rhs ++ "\", " ++ emittedLhs ++ ")")
-emit (Pype lhs (Ident "that")) = do -- returning
+emit (Pype lhs (Ident "that")) = do
+  -- returning
   emittedLhs <- emit lhs
   Right ("return (" ++ emittedLhs ++ ")")
-
-emit (Pype lhs rhs) = do -- generic
+emit (Pype lhs rhs) = do
+  -- generic
   emittedLhs <- emit lhs
   emittedRhs <- emit rhs
   Right (emittedRhs ++ "(" ++ emittedLhs ++ ")")

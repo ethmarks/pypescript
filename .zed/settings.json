@@ -1,23 +1,31 @@
 {
-  "formatter": {
-    "external": {
-      "command": "dprint",
-      "arguments": ["fmt", "--stdin", "{buffer_path}"],
-    },
-  },
   "hard_tabs": false,
 
   "languages": {
+    "JavaScript": {
+      "formatter": {
+        "external": {
+          "command": "dprint",
+          "arguments": ["fmt", "--stdin", "{buffer_path}"],
+        },
+      },
+    },
     "Markdown": {
       "language_servers": ["dprint", "..."],
+      "formatter": {
+        "external": {
+          "command": "dprint",
+          "arguments": ["fmt", "--stdin", "{buffer_path}"],
+        },
+      },
     },
     "Cabal": {
       "formatter": {
         "external": {
           "command": "cabal-gild",
         },
-      }
-    }
+      },
+    },
   },
 
   "soft_wrap": "none",

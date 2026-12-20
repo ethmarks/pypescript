@@ -1,18 +1,16 @@
-module Pypescript.Lexer (Token(..), tokenize) where
+module Pypescript.Lexer (Token (..), tokenize) where
 
-import Data.Char (isAlphaNum, isAlpha, isDigit)
+import Data.Char (isAlpha, isAlphaNum, isDigit)
 
 data Token
   = TokPype
   | TokBackPype
   | TokJoint
-
   | TokParenL
   | TokParenR
   | TokBraceL
   | TokBraceR
   | TokNewline
-
   | TokValve String
   | TokIdent String
   | TokNum Double
@@ -27,12 +25,10 @@ tokenize input = go [] input
     -- tokens are prepended rather than appended, so I need to reverse the token
     -- list once the string is empty
     go acc [] = Right (reverse acc)
-
     -- multi-char special tokens
     go acc ('|' : '>' : rest) = go (TokPype : acc) rest
     go acc ('<' : '|' : rest) = go (TokBackPype : acc) rest
     go acc ('>' : '>' : rest) = go (TokJoint : acc) rest
-
     -- single char special tokens
     go acc ('(' : rest) = go (TokParenL : acc) rest
     go acc (')' : rest) = go (TokParenR : acc) rest
@@ -41,46 +37,41 @@ tokenize input = go [] input
     go acc ('\n' : rest) = go (TokNewline : acc) rest
     go acc (' ' : rest) = go acc rest
     go acc ('\t' : rest) = go acc rest
-
     -- skip everything in the comment until newline, but keep the newline
     go acc ('%' : rest) = go acc (dropWhile (/= '\n') rest)
-
     -- valves
     go acc ('$' : rest) = go ((TokValve name) : acc) restrest
-      where (name, restrest) = span isIdentChar rest
+      where
+        (name, restrest) = span isIdentChar rest
 
     -- string literals
     go acc ('"' : rest) = do
       (str, restrest) <- readString rest
       go (TokString str : acc) restrest
-
     go acc (c : rest)
       | isAlpha c =
-        let (name, identRest) = span isIdentChar (c: rest)
-        in go ((TokIdent name) : acc) identRest
+          let (name, identRest) = span isIdentChar (c : rest)
+           in go ((TokIdent name) : acc) identRest
       | isDigit c = do
-        let (numStr, numRest) = span (\x -> isDigit x || x == '.') (c : rest)
-        num <- case readMaybe numStr of
-              Just x -> Right x
-              Nothing -> Left ("couldn't parse number: " ++ numStr)
-        go ((TokNum num) : acc) numRest
+          let (numStr, numRest) = span (\x -> isDigit x || x == '.') (c : rest)
+          num <- case readMaybe numStr of
+            Just x -> Right x
+            Nothing -> Left ("couldn't parse number: " ++ numStr)
+          go ((TokNum num) : acc) numRest
       | otherwise = Left ("error for some reason on char: " ++ [c])
 
 readString :: String -> Either String (String, String)
 readString input = go [] input
   where
     go _ [] = Left "no closing quote found"
-
     -- once closing quote is found, return the quote body and what's left
     go acc ('"' : rest) = Right (reverse acc, rest)
-
     -- escape chars
     go acc ('\\' : '"' : rest) = go ('"' : acc) rest
     go acc ('\\' : '\\' : rest) = go ('\\' : acc) rest
     go acc ('\\' : 'n' : rest) = go ('n' : acc) rest
     go acc ('\\' : 't' : rest) = go ('t' : acc) rest
     go _ ('\\' : c : _) = Left ("invalid escape: \\" ++ [c])
-
     -- normal
     go acc (c : rest) = go (c : acc) rest
 
