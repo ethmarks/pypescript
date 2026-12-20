@@ -4,15 +4,15 @@ import * as _ from "../src/preamble.js";
 
 /**
 $greet <| {
-	$number <| it
-	that <| {
-		$name <| it
+  $number <| it
+  that <| {
+    $name <| it
 
 
-		["Hi ", $name, "! Your number is ", $number]
-		|> ("" |> (add |> fold))
-		|> that
-	}
+    ["Hi ", $name, "! Your number is ", $number]
+    |> ("" |> (add |> fold))
+    |> that
+  }
 }
 
 % Hi Ethan! Your number is 42

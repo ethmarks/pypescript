@@ -82,9 +82,9 @@ export const curryl = (n) => (func) => {
  *
  * @example
  *
- * 	const subThree = (a, b, c) => (a - b) - c;
- * 	const subThreeCurriedR = curryr(3)(subThree);
- * 	console.log(subThree(5,2,1) === subThreeCurriedR(1)(2)(5)); // true
+ *  const subThree = (a, b, c) => (a - b) - c;
+ *  const subThreeCurriedR = curryr(3)(subThree);
+ *  console.log(subThree(5,2,1) === subThreeCurriedR(1)(2)(5)); // true
  */
 export const curryr = (n) => (func) => {
   return function curried(...args) {
@@ -102,9 +102,9 @@ export const curryr = (n) => (func) => {
  *
  * @example
  *
- * 	const subThree = (a, b, c) => (a - b) - c;
- * 	const subThreeCurried = curry(3)(subThree);
- * 	console.log(subThree(5,2,1) === subThreeCurried(5)(2)(1)); // true
+ *  const subThree = (a, b, c) => (a - b) - c;
+ *  const subThreeCurried = curry(3)(subThree);
+ *  console.log(subThree(5,2,1) === subThreeCurried(5)(2)(1)); // true
  */
 export const curry = curryl;
 

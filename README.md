@@ -40,10 +40,10 @@ Here's a simple example of some PypeScript code:
 5 |> $num
 
 $doubleAndPrint <| {
-	2 |> mul |> $doubler
-	it |> $doubler |> $numButDoubled
-	$numButDoubled |> print
-	$numButDoubled |> that
+  2 |> mul |> $doubler
+  it |> $doubler |> $numButDoubled
+  $numButDoubled |> print
+  $numButDoubled |> that
 }
 
 $num |> $doubleAndPrint |> $numReturnedByTheTankIdk
@@ -137,15 +137,15 @@ whole thing into a valve: `{ it |> (5 |> add) |> that } |> $addFive`.
 >
 > ```pype
 > $greet <| {
-> 	$number <| it
-> 	that <| {
-> 		$name <| it
-> 		
-> 		that <| "Hi "
-> 		|> ($name |> add)
-> 		|> ("! Your number is " |> add)
-> 		|> ($number |> add)
-> 	}
+>   $number <| it
+>   that <| {
+>   $name <| it
+>   
+>   that <| "Hi "
+>   |> ($name |> add)
+>   |> ("! Your number is " |> add)
+>   |> ($number |> add)
+>   }
 > }
 >
 > % Hi Ethan! Your number is 42
@@ -167,12 +167,12 @@ Here's an example of what joints simplify:
 ```pype
 % Tedious, explicit method using a helper tank
 $pypeline <| { 
-	it 
-	|> $parseArgs 
-	|> $validateArgs 
-	|> $executeArgs 
-	|> $formatResult 
-	|> that 
+  it 
+  |> $parseArgs 
+  |> $validateArgs 
+  |> $executeArgs 
+  |> $formatResult 
+  |> that 
 }
 
 % Slightly more convenient method using joints
@@ -350,11 +350,11 @@ Here's a more complex example, which calculates the first 20 fibonacci numbers:
 $fib
 <| (1 |> lte)
 |> (
-	{ that
-		<| (it |> (1 |> sub) |> $fib)
-		|> ((it |> (2 |> sub) |> $fib) |> add)
-	}
-	|> (id |> branchWith)
+  { that
+  <| (it |> (1 |> sub) |> $fib)
+  |> ((it |> (2 |> sub) |> $fib) |> add)
+  }
+  |> (id |> branchWith)
 )
 
 (0 |> (20 |> range))
@@ -379,11 +379,11 @@ evaluates.
 
 ```pype
 |> (
-	{ that
-		<| (it |> (1 |> sub) |> $fib)
-		|> ((it |> (2 |> sub) |> $fib) |> add)
-	}
-	|> (id |> branchWith)
+  { that
+  <| (it |> (1 |> sub) |> $fib)
+  |> ((it |> (2 |> sub) |> $fib) |> add)
+  }
+  |> (id |> branchWith)
 )
 ```
 
