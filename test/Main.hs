@@ -2,9 +2,11 @@ module Main (main) where
 
 import Data.Char (isSpace)
 import Data.List (dropWhileEnd)
+import Pypescript (transpile)
 import Pypescript.Emitter (emitProgram)
 import Pypescript.Lexer (Token (..), tokenize)
 import Pypescript.Parser (Expr (..), Program)
+import System.Process (readProcess)
 import Test.Hspec
 
 main :: IO ()
@@ -161,9 +163,24 @@ main = hspec $ do
               "print(join(`, `)(map(__joint(read(`fib`), stringify))(range(20)(0))));"
             ]
         )
+  describe "full" $ do
+    it "basic print" $
+      testFull
+        "5 |> print"
+        "5"
+
+testFull :: String -> String -> Expectation
+testFull code res =
+  fmap
+    (tickToQuot . trim)
+    (readProcess "node" [] (transpile $ tickToQuot $ trim code))
+    >>= (`shouldBe` (tickToQuot $ trim res))
 
 testEmit :: Program -> String -> Expectation
-testEmit prog out = shouldBe (fmap (tickToQuot . trim) $ emitProgram prog) (Right (tickToQuot $ trim out))
+testEmit prog transpiled =
+  shouldBe
+    (fmap (tickToQuot . trim) $ emitProgram prog)
+    (Right (tickToQuot $ trim transpiled))
 
 testLex :: String -> [Token] -> Expectation
 testLex code toks = shouldBe (tokenize (tickToQuot code)) (Right toks)

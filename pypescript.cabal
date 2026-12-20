@@ -101,4 +101,5 @@ test-suite pypescript-test
   -- Test dependencies.
   build-depends:
     hspec,
+    process,
     pypescript,
