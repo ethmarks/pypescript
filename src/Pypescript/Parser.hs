@@ -26,17 +26,15 @@ parseAtom (TokParenL : rest) = Left $ show rest -- [TODO]
 parseAtom (t : _) = Left ("non-atom was passed into parseAtom: " ++ show t)
 parseAtom _ = Left "expected more tokens in parseAtom"
 
--- parses zero or more joint tokens
+-- parses a leading atom followed by zero or more joints
 parseJoint :: ParseFn
-parseJoint toks = do
-  (lhs, rest) <- parseAtom toks
-  go lhs rest
+parseJoint toks = parseAtom toks >>= go
   where
-    go :: Expr -> [Token] -> Either String (Expr, [Token])
-    go acc ts = case skipNewlines ts of
-      (TokJoint : restrest) -> do
-        (next, restrestrest) <- parseAtom restrest
-        go (Joint acc next) restrestrest
+    go :: (Expr, [Token]) -> Either String (Expr, [Token])
+    go (acc, ts) = case skipNewlines ts of
+      (TokJoint : afterJoint) -> do
+        (next, rest) <- parseAtom afterJoint
+        go (Joint acc next, rest)
       _ -> Right (acc, ts)
 
 skipNewlines :: [Token] -> [Token]
