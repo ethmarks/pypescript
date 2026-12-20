@@ -1,4 +1,4 @@
-module Pypescript.Parser (Expr (..), Program) where
+module Pypescript.Parser (Expr (..), Program, parse) where
 
 import Pypescript.Lexer (Token (..))
 
@@ -15,6 +15,11 @@ data Expr
 type Program = [Expr]
 
 type ParseFn = [Token] -> Either String (Expr, [Token])
+
+parse :: [Token] -> Either String Program
+parse toks = do
+  (program, _) <- parseBlock Nothing toks
+  Right program
 
 -- parses a tank or program
 parseBlock :: Maybe Token -> [Token] -> Either String ([Expr], [Token])
