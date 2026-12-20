@@ -16,6 +16,17 @@ type Program = [Expr]
 
 type ParseFn = [Token] -> Either String (Expr, [Token])
 
+-- parses a leading (a leading (a leading atom followed by zero or more joints)
+-- followed by zero or more forward pypes) followed by zero or more backpypes
+parseExpr :: ParseFn
+parseExpr toks = do
+  (lhs, rest) <- parsePype toks
+  case skipNewlines rest of
+    (TokBackPype : afterBackPype) -> do
+      (rhs, restrest) <- parseExpr afterBackPype
+      Right (Pype rhs lhs, restrest)
+    _ -> Right (lhs, rest)
+
 -- parses a leading (a leading atom followed by zero or more joints) followed by
 -- zero or more forward pypes
 parsePype :: ParseFn
