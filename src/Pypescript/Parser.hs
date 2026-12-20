@@ -16,6 +16,35 @@ type Program = [Expr]
 
 type ParseFn = [Token] -> Either String (Expr, [Token])
 
+-- parses a tank or program
+parseBlock :: Maybe Token -> [Token] -> Either String ([Expr], [Token])
+parseBlock stop toks = go [] toks
+  where
+    go :: [Expr] -> [Token] -> Either String ([Expr], [Token])
+    go acc ts = case (skipped, stop) of
+      -- end of program
+      ([], Nothing) -> Right (reverse acc, [])
+      -- unclosed tank
+      ([], Just _) -> Left "unclosed tank"
+      -- closed tank
+      ((t : afterClosing), Just s) | t == s -> Right (reverse acc, afterClosing)
+      -- inside block
+      _ -> do
+        (expr, rest) <- parseExpr skipped
+        let next = expr : acc
+        case (rest, stop) of
+          -- end of program
+          ([], Nothing) -> Right (reverse next, [])
+          -- unclosed tank
+          ([], Just _) -> Left "unclosed tank"
+          -- consumes statement separator
+          ((TokNewline : afterNewlines), _) -> go next afterNewlines
+          -- closed tank
+          ((t : afterClosing), Just s) | t == s -> Right (reverse next, afterClosing)
+          _ -> Left "expected newline or closing brace in block"
+      where
+        skipped = skipNewlines ts
+
 -- parses a leading (a leading (a leading atom followed by zero or more joints)
 -- followed by zero or more forward pypes) followed by zero or more backpypes
 parseExpr :: ParseFn
