@@ -1,6 +1,7 @@
 module Pypescript (transpile) where
 
-import Pypescript.Lexer
+import Pypescript.Lexer (tokenize)
+import Pypescript.Preamble (preamble)
 
 transpile :: String -> String
-transpile _ = "hi"
+transpile code = preamble ++ "\n\n" ++ (show $ tokenize code)

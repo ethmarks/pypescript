@@ -59,6 +59,10 @@ library
     Pypescript.Emitter
     Pypescript.Lexer
     Pypescript.Parser
+    Pypescript.Preamble
+
+  build-depends:
+    file-embed
 
   -- Modules included in this library but not exported.
   -- other-modules:

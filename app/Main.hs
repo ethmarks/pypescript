@@ -1,9 +1,8 @@
 module Main (main) where
 
-import Pypescript.Lexer (tokenize)
-import System.IO (getContents)
+import Pypescript (transpile)
 
 main :: IO ()
 main = do
   input <- getContents
-  print $ tokenize input
+  print $ transpile input
