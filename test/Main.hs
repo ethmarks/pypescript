@@ -3,23 +3,96 @@ module Main (main) where
 import Data.Char (isSpace)
 import Data.List (dropWhileEnd)
 import Pypescript.Emitter (emitProgram)
+import Pypescript.Lexer (Token (..), tokenize)
 import Pypescript.Parser (Expr (..), Program)
 import Test.Hspec
 
 main :: IO ()
 main = hspec $ do
+  describe "lexer" $ do
+    it "basic print" $
+      testLex
+        "5 |> print"
+        [TokNum 5.0, TokPype, TokIdent "print"]
+    it "multistep print" $
+      testLex
+        "5 |> increment |> increment |> print"
+        [ TokNum 5.0,
+          TokPype,
+          TokIdent "increment",
+          TokPype,
+          TokIdent "increment",
+          TokPype,
+          TokIdent "print"
+        ]
+    it "tank and parenthesis" $
+      testLex
+        "{ it |> (5 |> add) |> that } |> $addFive"
+        [ TokBraceL,
+          TokIdent "it",
+          TokPype,
+          TokParenL,
+          TokNum 5.0,
+          TokPype,
+          TokIdent "add",
+          TokParenR,
+          TokPype,
+          TokIdent "that",
+          TokBraceR,
+          TokPype,
+          TokValve "addFive"
+        ]
+    it "multline" $
+      testLex
+        ( unlines
+            [ "(0 |> (20 |> range))",
+              "|> ($fib >> stringify |> map)",
+              "|> (`, ` |> join)",
+              "|> print"
+            ]
+        )
+        [ TokParenL,
+          TokNum 0.0,
+          TokPype,
+          TokParenL,
+          TokNum 20.0,
+          TokPype,
+          TokIdent "range",
+          TokParenR,
+          TokParenR,
+          TokNewline,
+          TokPype,
+          TokParenL,
+          TokValve "fib",
+          TokJoint,
+          TokIdent "stringify",
+          TokPype,
+          TokIdent "map",
+          TokParenR,
+          TokNewline,
+          TokPype,
+          TokParenL,
+          TokString ", ",
+          TokPype,
+          TokIdent "join",
+          TokParenR,
+          TokNewline,
+          TokPype,
+          TokIdent "print",
+          TokNewline
+        ]
   describe "emitter" $ do
     it "basic valve" $
       testEmit
         [Pype (NumLiteral 1.3) (Valve "num")]
-        "__valve(\"num\", 1.3);"
+        "__valve(`num`, 1.3);"
     it "greet" $
       testEmit
         [ Pype
             (Pype (StrLiteral "Ethan") (Pype (NumLiteral 42) (Valve "greet")))
             (Ident "print")
         ]
-        "print(__valve(\"greet\", 42)(\"Ethan\"));"
+        "print(__valve(`greet`, 42)(`Ethan`));"
     it "fibonacci" $
       testEmit
         [ Pype
@@ -56,14 +129,20 @@ main = hspec $ do
             (Valve "fib")
         ]
         ( unlines
-            [ "__valve(\"fib\", branchWith(id)(((it) => {",
-              "return (add(__valve(\"fib\", sub(2)(it)))(__valve(\"fib\", sub(1)(it))));",
+            [ "__valve(`fib`, branchWith(id)(((it) => {",
+              "return (add(__valve(`fib`, sub(2)(it)))(__valve(`fib`, sub(1)(it))));",
               "}))(lte(1)));"
             ]
         )
 
 testEmit :: Program -> String -> Expectation
-testEmit prog expt = shouldBe (fmap trim $ emitProgram prog) (Right (trim expt))
+testEmit prog out = shouldBe (fmap (tickToQuot . trim) $ emitProgram prog) (Right (tickToQuot $ trim out))
+
+testLex :: String -> [Token] -> Expectation
+testLex code toks = shouldBe (tokenize (tickToQuot code)) (Right toks)
 
 trim :: String -> String
 trim = dropWhileEnd isSpace . dropWhile isSpace
+
+tickToQuot :: String -> String
+tickToQuot = map (\c -> if c == '`' then '\"' else c)
