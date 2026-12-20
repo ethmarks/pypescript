@@ -41,9 +41,11 @@ tokenize input = go [] input
     -- skip everything in the comment until newline, but keep the newline
     go acc ('%' : rest) = go acc (dropWhile (/= '\n') rest)
     -- valves
-    go acc ('$' : rest) = go ((TokValve name) : acc) restrest
-      where
-        (name, restrest) = span isIdentChar rest
+    go acc ('$' : rest) = do
+      let (name, restrest) = span isIdentChar rest
+      if name == ""
+        then Left "valve name cannot be empty"
+        else go ((TokValve name) : acc) restrest
 
     -- string literals
     go acc ('"' : rest) = do

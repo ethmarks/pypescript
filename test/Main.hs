@@ -81,6 +81,10 @@ main = hspec $ do
           TokIdent "print",
           TokNewline
         ]
+    it "error on empty valve name" $
+      shouldBe
+        (tokenize "5 |> $ |> print")
+        (Left "valve name cannot be empty")
   describe "emitter" $ do
     it "basic valve" $
       testEmit
