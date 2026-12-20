@@ -1,4 +1,4 @@
-module Pypescript.Parser (Expr(..)) where
+module Pypescript.Parser (Expr(..), Program) where
 
 import Pypescript.Lexer (Token(..))
 
@@ -11,6 +11,8 @@ data Expr
   | Pipe Expr Expr
   | Joint Expr Expr
   deriving (Show, Eq)
+
+type Program = [Expr]
 
 parseAtom :: [Token] -> Either String (Expr, [Token])
 parseAtom (TokNum num : rest) = Right ((NumLiteral num), rest)
