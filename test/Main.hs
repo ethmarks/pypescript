@@ -2,7 +2,6 @@ module Main (main) where
 
 import Data.Char (isSpace)
 import Data.List (dropWhileEnd)
-import Data.List qualified as List
 import Pypescript.Emitter (emitProgram)
 import Pypescript.Parser (Expr (..), Program)
 import Test.Hspec
@@ -56,7 +55,7 @@ main = hspec $ do
             )
             (Valve "fib")
         ]
-        ( List.unlines
+        ( unlines
             [ "__valve(\"fib\", branchWith(id)(((it) => {",
               "return (add(__valve(\"fib\", sub(2)(it)))(__valve(\"fib\", sub(1)(it))));",
               "}))(lte(1)));"

@@ -49,14 +49,7 @@ common shared
   -- Base language which the package is written in.
   default-language: GHC2024
   build-depends:
-    base ^>=4.20.2.0,
-    relude ^>=1.2.2.2,
-
-  -- from https://hackage.haskell.org/package/relude-1.2.2.2#mixins
-  mixins:
-    base hiding (Prelude),
-    relude,
-    relude (Relude as Prelude),
+    base ^>=4.20.2.0
 
 library
   import: shared

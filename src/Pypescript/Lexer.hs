@@ -1,6 +1,7 @@
 module Pypescript.Lexer (Token (..), tokenize) where
 
 import Data.Char (isAlpha, isAlphaNum, isDigit)
+import Text.Read (readMaybe)
 
 data Token
   = TokPype
