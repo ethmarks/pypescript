@@ -24,8 +24,8 @@ function transpiled() {
   _.__valve(
     "fib",
     _.branchWith(_.id)((it) => {
-      return _.add(_.read("fib")(_.sub(2)(it)))(
-        _.read("fib")(_.sub(1)(it)),
+      return _.add(_.__valve("fib", _.sub(2)(it)))(
+        _.__valve("fib", _.sub(1)(it)),
       );
     })(_.lte(1)),
   );

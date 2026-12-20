@@ -8,7 +8,7 @@ data Expr
   | Ident String
   | Valve String
   | Tank [Expr]
-  | Pipe Expr Expr
+  | Pype Expr Expr
   | Joint Expr Expr
   deriving (Show, Eq)
 
