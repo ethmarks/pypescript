@@ -84,8 +84,15 @@ parseAtom (TokNum num : rest) = Right ((NumLiteral num), rest)
 parseAtom (TokString str : rest) = Right ((StrLiteral str), rest)
 parseAtom (TokIdent name : rest) = Right ((Ident name), rest)
 parseAtom (TokValve name : rest) = Right ((Valve name), rest)
-parseAtom (TokBraceL : rest) = Right (Tank [], rest) -- [TODO]
-parseAtom (TokParenL : rest) = Left $ show rest -- [TODO]
+parseAtom (TokBraceL : rest) = do
+  (exprs, restrest) <- parseBlock (Just TokBraceR) rest
+  Right (Tank exprs, restrest)
+parseAtom (TokParenL : rest) = do
+  (expr, restrest) <- parseExpr $ skipNewlines rest
+  case skipNewlines restrest of
+    (TokParenR : afterParen) -> Right (expr, afterParen)
+    [] -> Left "unclosed parenthesis"
+    _ -> Left "expected close parenthesis"
 parseAtom (t : _) = Left ("non-atom was passed into parseAtom: " ++ show t)
 parseAtom _ = Left "expected more tokens in parseAtom"
 
