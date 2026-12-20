@@ -102,4 +102,6 @@ test-suite pypescript-test
   -- The entrypoint to the test suite.
   main-is: Main.hs
   -- Test dependencies.
-  build-depends: pypescript
+  build-depends:
+    hspec,
+    pypescript,
