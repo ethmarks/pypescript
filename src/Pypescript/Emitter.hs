@@ -24,14 +24,7 @@ emit (Joint lhs rhs) = do
   emittedLhs <- emit lhs
   emittedRhs <- emit rhs
   Right ("__joint(" ++ emittedLhs ++ ", " ++ emittedRhs ++ ")")
-emit (Valve _) = Left "standalone valve detected"
-emit (Pype (Valve lhs) (Valve rhs)) =
-  -- pyping from a valve into a valve
-  Right ("__valve(\"" ++ lhs ++ "\", read(\"" ++ rhs ++ "\")")
-emit (Pype (Valve lhs) rhs) = do
-  -- pyping FROM a valve into something
-  emittedRhs <- emit rhs
-  Right (emittedRhs ++ "(read(\"" ++ lhs ++ "\"))")
+emit (Valve name) = Right $ "read(\"" ++ name ++ "\")"
 emit (Pype lhs (Valve rhs)) = do
   -- pyping from something INTO a valve
   emittedLhs <- emit lhs
