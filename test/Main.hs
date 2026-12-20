@@ -126,12 +126,35 @@ main = hspec $ do
                     (Pype (Ident "id") (Ident "branchWith"))
                 )
             )
-            (Valve "fib")
+            (Valve "fib"),
+          Pype
+            ( Pype
+                ( Pype
+                    ( Pype
+                        (NumLiteral 0)
+                        ( Pype
+                            (NumLiteral 20)
+                            (Ident "range")
+                        )
+                    )
+                    ( Pype
+                        ( Joint
+                            (Valve "fib")
+                            (Ident "stringify")
+                        )
+                        (Ident "map")
+                    )
+                )
+                (Pype (StrLiteral ", ") (Ident "join"))
+            )
+            (Ident "print")
         ]
         ( unlines
             [ "__valve(`fib`, branchWith(id)(((it) => {",
               "return (add(__valve(`fib`, sub(2)(it)))(__valve(`fib`, sub(1)(it))));",
-              "}))(lte(1)));"
+              "}))(lte(1)));",
+              "",
+              "print(join(`, `)(map(__joint(read(`fib`), stringify))(range(20)(0))));"
             ]
         )
 
