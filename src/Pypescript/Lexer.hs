@@ -69,12 +69,6 @@ readString input = go [] input
     go _ [] = Left "no closing quote found"
     -- once closing quote is found, return the quote body and what's left
     go acc ('"' : rest) = Right (reverse acc, rest)
-    -- escape chars
-    go acc ('\\' : '"' : rest) = go ('"' : acc) rest
-    go acc ('\\' : '\\' : rest) = go ('\\' : acc) rest
-    go acc ('\\' : 'n' : rest) = go ('n' : acc) rest
-    go acc ('\\' : 't' : rest) = go ('t' : acc) rest
-    go _ ('\\' : c : _) = Left ("invalid escape: \\" ++ [c])
     -- normal
     go acc (c : rest) = go (c : acc) rest
 
