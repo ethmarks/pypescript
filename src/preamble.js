@@ -108,6 +108,15 @@ export const curryr = (n) => (func) => {
  */
 export const curry = curryl;
 
+/**
+ * Flips the argument order of a binary function.
+ *
+ * @type {<A,B,R>(func: (a: A) => (b: B) => R) => ((b: B) => (a: A) => R)}
+ */
+export const flip = (func) => {
+  return (b) => (a) => func(a)(b);
+};
+
 //
 // MATH STUFF
 //
