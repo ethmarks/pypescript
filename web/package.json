@@ -8,6 +8,7 @@
   },
   "dependencies": {
     "@lumeland/lume": "^4.0.1",
+    "@lumeland/plugin-inline": "^1.0.0",
     "@lumeland/theme-simple-wiki": "^1.0.4"
   }
 }

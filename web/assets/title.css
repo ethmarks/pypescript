@@ -1,0 +1,22 @@
+#title {
+    color: white;
+    font-weight: bold;
+    font-size: 3.5rem;
+    display: flex;
+}
+#title span {
+    display: inline-block;
+    white-space: nowrap;
+    overflow: hidden;
+    max-width: 6ch;
+    transition: max-width 0.2s ease;
+}
+#title:hover #title-pype {
+    max-width: 2ch;
+}
+#title:hover #title-script {
+    max-width: 1ch;
+}
+h1 {
+    display: none;
+}

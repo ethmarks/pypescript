@@ -11,6 +11,9 @@ importers:
       '@lumeland/lume':
         specifier: ^4.0.1
         version: 4.0.3(@lumeland/ssx@0.1.16)
+      '@lumeland/plugin-inline':
+        specifier: ^1.0.0
+        version: 1.0.0(@lumeland/core@1.1.1)
       '@lumeland/theme-simple-wiki':
         specifier: ^1.0.4
         version: 1.0.4(@lumeland/core@1.1.1)(markdown-it@15.1.1)
