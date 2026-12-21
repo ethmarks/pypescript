@@ -42,7 +42,7 @@ $greet <| {
 euler21Example :: String
 euler21Example = """
 $divisorSum <| {
-  ("isDivisor" |> store) <| ((it |> (mod |> flip)) >> (0 |> eq))
+  $isDivisor <| ((it |> (mod |> flip)) >> (0 |> eq))
   $divisors <| 1 |> (it |> range) |> ($isDivisor |> filter)
   that <| $divisors |> (0 |> (add |> foldl))
 }

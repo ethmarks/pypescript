@@ -11,14 +11,14 @@ emitterTest = describe "emitter" $ do
   it "basic valve" $
     testEmit
       [Pype (NumLiteral 1.3) (Valve "num")]
-      "__valve(`num`, 1.3);"
+      "__valve(__frame0, `num`, 1.3);"
   it "greet" $
     testEmit
       [ Pype
           (Pype (StrLiteral "Ethan") (Pype (NumLiteral 42) (Valve "greet")))
           (Ident "print")
       ]
-      "print(__valve(`greet`, 42)(`Ethan`));"
+      "print(__valve(__frame0, `greet`, 42)(`Ethan`));"
   it "fibonacci" $
     testEmit
       [ Pype
@@ -76,11 +76,12 @@ emitterTest = describe "emitter" $ do
           (Ident "print")
       ]
       ( unlines
-          [ "__valve(`fib`, branchWith(id)(((it) => {",
-            "return (add(__valve(`fib`, sub(2)(it)))(__valve(`fib`, sub(1)(it))));",
+          [ "__valve(__frame0, `fib`, branchWith(id)(((it) => {",
+            "const __frame1 = __makeFrame(__frame0);",
+            "return (add(__valve(__frame1, `fib`, sub(2)(it)))(__valve(__frame1, `fib`, sub(1)(it))));",
             "}))(lte(1)));",
             "",
-            "print(join(`, `)(map(__joint(read(`fib`), stringify))(range(20)(0))));"
+            "print(join(`, `)(map(__joint(read(__frame0)(`fib`), stringify))(range(20)(0))));"
           ]
       )
 

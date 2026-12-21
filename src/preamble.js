@@ -5,18 +5,33 @@
 // INTERNALS
 //
 
-const __globalStore = Object.create(null);
+export const __frame0 = { me: Object.create(null) };
+
+/**
+ * @typedef {{me: any, parent?: Frame }} Frame
+ */
+export const __makeFrame = (parent) => ({ me: Object.create(null), parent });
+
+/** @type {(frame: Frame, key: string) => Frame} */
+const __walkFrame = (frame, key) => {
+  while (frame) {
+    if (Object.hasOwn(frame.me, key)) return frame;
+    frame = frame.parent;
+  }
+  return null;
+};
 
 /**
  * This is an internal function, so it's fine if it's polyadic
  *
- * @type {(key: string, val: any) => any}
+ * @type {(frame: Frame, key: string, val: any) => any}
  */
-export const __valve = (key, val) => {
-  if (key in __globalStore && typeof __globalStore[key] === "function") {
-    return __globalStore[key](val);
+export const __valve = (frame, key, val) => {
+  frame = __walkFrame(frame, key) ?? frame;
+  if (Object.hasOwn(frame.me, key) && typeof frame.me[key] === "function") {
+    return frame.me[key](val);
   }
-  return store(key)(val);
+  return store(frame)(key)(val);
 };
 
 /** @type {<IT, IR, THAT>(f: (it: IT) => IR, g: (it: IR) => THAT) => (it: IT) => THAT} */
@@ -26,18 +41,20 @@ export const __joint = (f, g) => (it) => g(f(it));
 // CORE STUFF
 //
 
-/** @type {(key: string) => <T>(value: T) => T} */
-export const store = (key) => (value) => {
-  __globalStore[key] = value;
+/** @type {(frame: Frame) => (key: string) => <T>(value: T) => T} */
+export const store = (frame) => (key) => (value) => {
+  frame = __walkFrame(frame, key) ?? frame;
+  frame.me[key] = value;
   return value;
 };
 
-/** @type {(key: string) => any} */
-export const read = (key) => {
-  if (!(key in __globalStore)) {
+/** @type {(frame: Frame) => (key: string) => any} */
+export const read = (frame) => (key) => {
+  frame = __walkFrame(frame, key) ?? frame;
+  if (!Object.hasOwn(frame.me, key)) {
     throw new Error(`Tried to pype out of empty valve '$${key}'`);
   }
-  return __globalStore[key];
+  return frame.me[key];
 };
 
 /** @type {<T>(tank: (it: undefined) => T) => T} */
