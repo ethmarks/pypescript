@@ -103,3 +103,9 @@ test-suite pypescript-test
     hspec,
     process,
     pypescript,
+
+  other-modules:
+    TestEmitter
+    TestExamples
+    TestFull
+    TestLexer
