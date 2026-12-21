@@ -57,3 +57,21 @@ $isAmicable <| {
 |> (0 |> (add |> foldl))
 |> print
 """
+
+-- https://projecteuler.net/problem=15
+euler15Example :: String
+euler15Example = """
+$factorial <| {1 |> (it |> increment |> range) |> (1 |> (mul |> fold)) |> that}
+
+$choose <| {
+  $k <| it
+  that <| {
+    $n <| it
+    that
+    <| ($n |> $factorial)
+    |> ($n |> ($k |> sub) |> $factorial |> ($k |> $factorial |> mul) |> div)
+  }
+}
+
+40 |> (20 |> $choose) |> print
+"""

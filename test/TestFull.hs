@@ -25,6 +25,10 @@ fullTest = describe "full" $ do
     testFull
       euler21Example
       "31626"
+  it "project euler 15" $
+    testFull
+      euler15Example
+      "137846528820"
 
 testFull :: String -> String -> Expectation
 testFull code res =
