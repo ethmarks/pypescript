@@ -3,13 +3,17 @@
     font-weight: bold;
     font-size: 3.5rem;
     display: flex;
+    font-family: "Maple Mono";
 }
 #title span {
     display: inline-block;
     white-space: nowrap;
     overflow: hidden;
-    max-width: 6ch;
-    transition: max-width 0.2s ease;
+    max-width: 8ch;
+    transition: max-width 0.5s ease;
+}
+#title:hover span {
+    transition: max-width 0.2s cubic-bezier(0, 0, 0.2, 1);
 }
 #title:hover #title-pype {
     max-width: 2ch;

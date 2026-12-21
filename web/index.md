@@ -11,4 +11,5 @@ hide_menu: false
   <span id="title-script">Script</span>
 </div>
 
-PypeScript is a language that transpiles to JavaScript and uses pipes.
+PypeScript (also styled as `|>ypeScript` or `|>S`) is a language that transpiles
+to JavaScript and uses pipes.

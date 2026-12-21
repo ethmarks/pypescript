@@ -1,0 +1,16 @@
+@font-face {
+    font-family: "Maple Mono";
+    font-style: normal;
+    font-weight: 100 800;
+    font-display: swap;
+
+    /**
+      https://github.com/subframe7536/maple-font/blob/v7/woff2/var/MapleMono%5Bwght%5D-VF.woff2
+    */
+    src: url("/assets/maplemono.woff2") format("woff2");
+}
+
+code {
+    font-family: "Maple Mono";
+    font-variant-ligatures: normal;
+}
