@@ -1,0 +1,13 @@
+{
+  "name": "pypescript-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "serve": "lume build -s",
+    "build": "lume build"
+  },
+  "dependencies": {
+    "@lumeland/lume": "^4.0.1",
+    "@lumeland/theme-simple-wiki": "^1.0.4"
+  }
+}
