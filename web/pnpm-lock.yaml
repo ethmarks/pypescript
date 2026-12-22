@@ -11,6 +11,9 @@ importers:
       '@lumeland/lume':
         specifier: ^4.0.1
         version: 4.0.3(@lumeland/ssx@0.1.16)
+      '@lumeland/plugin-git-info':
+        specifier: ^1.0.0
+        version: 1.0.0(@lumeland/core@1.1.1)
       '@lumeland/plugin-inline':
         specifier: ^1.0.0
         version: 1.0.0(@lumeland/core@1.1.1)
@@ -473,6 +476,11 @@ packages:
 
   '@lumeland/plugin-favicon@1.0.0':
     resolution: {integrity: sha512-s2/wkJlSONSqS6ycb1Fb/mRdQirxERTrC0yH3r0yjxmIFojNPJsWrpYkG3X1hOexNxz4ibLJ5Y9tPsjhyKEVzQ==}
+    peerDependencies:
+      '@lumeland/core': ^1.0.0
+
+  '@lumeland/plugin-git-info@1.0.0':
+    resolution: {integrity: sha512-B6T8HqaY2MexxHk9diGnXRaAUsr5QkHzSuyrsbTXZZsLvskZ71S7nnyXTHzQR/gYzGAug540lZMvB51TfWHP+g==}
     peerDependencies:
       '@lumeland/core': ^1.0.0
 
@@ -2215,6 +2223,10 @@ snapshots:
       sharp: 0.35.6(@types/node@26.6.12)
     transitivePeerDependencies:
       - '@types/node'
+
+  '@lumeland/plugin-git-info@1.0.0(@lumeland/core@1.1.1)':
+    dependencies:
+      '@lumeland/core': 1.1.1
 
   '@lumeland/plugin-icons@1.0.0(@lumeland/core@1.1.1)':
     dependencies:

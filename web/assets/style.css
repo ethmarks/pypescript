@@ -14,3 +14,12 @@ code {
     font-family: "Maple Mono";
     font-variant-ligatures: normal;
 }
+
+footer a {
+    color: color-mix(in hsl, var(--color-background), var(--color-dim) 50%);
+    transition: color 0.2s ease;
+}
+
+footer:hover a {
+    color: color-mix(in hsl, var(--color-background), var(--color-dim) 90%);
+}
