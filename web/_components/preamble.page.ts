@@ -9,7 +9,7 @@ let comments = await build([path]);
 comments = comments.filter(({ name }) => !name.startsWith("__"));
 const markdown = await formats.md(comments, {});
 
-console.log(comments);
+// console.log(comments);
 
 // export default async () => markdown;
 export const content = `<pre><code>${raw}</code></pre>`;
