@@ -26,6 +26,14 @@
         },
       },
     },
+    "Vento": {
+      "formatter": {
+        "external": {
+          "command": "dprint",
+          "arguments": ["fmt", "--stdin", "{buffer_path}"],
+        },
+      },
+    },
   },
 
   "soft_wrap": "none",
