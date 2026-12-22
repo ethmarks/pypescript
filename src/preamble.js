@@ -41,14 +41,20 @@ export const __joint = (f, g) => (it) => g(f(it));
 // CORE STUFF
 //
 
-/** @type {(frame: Frame) => (key: string) => <T>(value: T) => T} */
+/**
+ * @type {(frame: Frame) => (key: string) => <T>(value: T) => T}
+ * @category Core
+ */
 export const store = (frame) => (key) => (value) => {
   frame = __walkFrame(frame, key) ?? frame;
   frame.me[key] = value;
   return value;
 };
 
-/** @type {(frame: Frame) => (key: string) => any} */
+/**
+ * @type {(frame: Frame) => (key: string) => any}
+ * @category Core
+ */
 export const read = (frame) => (key) => {
   frame = __walkFrame(frame, key) ?? frame;
   if (!Object.hasOwn(frame.me, key)) {
@@ -57,7 +63,10 @@ export const read = (frame) => (key) => {
   return frame.me[key];
 };
 
-/** @type {<T>(tank: (it: undefined) => T) => T} */
+/**
+ * @type {<T>(tank: (it: undefined) => T) => T}
+ * @category Core
+ */
 export const exec = (tank) => tank(undefined);
 
 /** @type {(data: any) => void} */
@@ -320,17 +329,32 @@ export const range = (end) => (start) =>
 // STRING STUFF
 //
 
-/** @type {(separator: string) => (str: string) => string[]} */
+/**
+ * @type {(separator: string) => (str: string) => string[]}
+ * @category String
+ */
 export const split = (separator) => (str) => str.split(separator);
 
-/** @type {(separator: string) => (list: string[]) => string} */
+/**
+ * @type {(separator: string) => (list: string[]) => string}
+ * @category String
+ */
 export const join = (separator) => (list) => list.join(separator);
 
-/** @type {(str: string) => string} */
+/**
+ * @type {(str: string) => string}
+ * @category String
+ */
 export const trim = (str) => str.trim();
 
-/** @type {(str: string) => string} */
+/**
+ * @type {(str: string) => string}
+ * @category String
+ */
 export const upper = (str) => str.toUpperCase();
 
-/** @type {(val: any) => string} */
+/**
+ * @type {(val: any) => string}
+ * @category String
+ */
 export const stringify = (val) => val.toString();

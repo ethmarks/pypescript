@@ -10,33 +10,32 @@ const lines = raw.split("\n");
 // programming anyways, I might as well lean into it. Imperatively walking the
 // string line-by-line go brrrrrr
 
-type Builtin = {
+type Comment = {
   name: string;
   jsdoc: string;
 };
 
-type State = "awaiting jsdoc" | "munching jsdoc" | "expecting const";
-
-let builtins: Builtin[] = [];
+let comments: Comment[] = [];
 let commentMem = [];
-let state: State = "awaiting jsdoc";
+let state1: "awaiting jsdoc" | "munching jsdoc" | "expecting const" =
+  "awaiting jsdoc";
 
 while (lines.length > 0) {
   const line = lines.shift();
 
-  if (state === "awaiting jsdoc") {
-    if (line.startsWith("/**")) state = "munching jsdoc";
+  if (state1 === "awaiting jsdoc") {
+    if (line.startsWith("/**")) state1 = "munching jsdoc";
   }
 
-  if (state === "munching jsdoc") {
+  if (state1 === "munching jsdoc") {
     if (line.slice(1, 2) === "*") {
       commentMem.push(line);
-      if (line.endsWith("*/")) state = "expecting const";
+      if (line.endsWith("*/")) state1 = "expecting const";
     } else {
       commentMem = [];
-      state = "awaiting jsdoc";
+      state1 = "awaiting jsdoc";
     }
-  } else if (state === "expecting const") {
+  } else if (state1 === "expecting const") {
     if (
       line.startsWith("export const ") &&
       !line.startsWith("export const __")
@@ -46,19 +45,74 @@ while (lines.length > 0) {
       for (let i = "export const ".length; chars[i] !== " "; i++) {
         name.push(chars[i]);
       }
-      builtins.push({ jsdoc: commentMem.join("\n"), name: name.join("") });
+      comments.push({ jsdoc: commentMem.join("\n"), name: name.join("") });
       commentMem = [];
-      state = "awaiting jsdoc";
+      state1 = "awaiting jsdoc";
     } else {
       commentMem = [];
-      state = "awaiting jsdoc";
+      state1 = "awaiting jsdoc";
     }
   }
 }
 
-function transformBuiltin(builtin: Builtin): string {
-  const { jsdoc, name } = builtin;
-  return `<h3>${name}</h2>\n\n <pre><code>${jsdoc}</code></pre>`;
+type Builtin = {
+  name: string;
+  type?: string;
+  category?: string;
+  example?: string;
+  description?: string;
+};
+
+function parseComment({ name, jsdoc }: Comment): Builtin {
+  const fields = {};
+  let chars = jsdoc.split("");
+  let state2: "awaiting @" | "munching fieldname" | "munching field content" =
+    "awaiting @";
+  let fieldnameMem = [];
+  let fieldcontnetMem = [];
+
+  for (let i = 0; !(chars[i] === "*" && chars[i + 1] === "/"); i++) {
+    if (state2 === "awaiting @") {
+      if (chars[i] === "@") state2 = "munching fieldname";
+    } else if (state2 === "munching fieldname") {
+      if (chars[i] === " ") {
+        state2 = "munching field content";
+      } else {
+        fieldnameMem.push(chars[i]);
+      }
+    } else if (state2 === "munching field content") {
+      if (chars[i] === "@" || (chars[i + 1] === "*" && chars[i + 2] === "/")) {
+        state2 = "munching fieldname";
+        fields[fieldnameMem.join("").trim()] = fieldcontnetMem.join("");
+        fieldnameMem = [];
+        fieldcontnetMem = [];
+      } else {
+        fieldcontnetMem.push(chars[i]);
+      }
+    }
+  }
+
+  return {
+    name,
+    description: fields["description"],
+    type: fields["type"],
+    category: fields["category"] ?? "Misc",
+    example: fields["example"],
+  };
 }
 
-export const content = builtins.map(transformBuiltin).join("");
+function printGroup([groupname, bs]: [string, Builtin[]]): string {
+  return `<h2>${groupname}</h2>` + bs.map(printBuiltin).join("\n");
+}
+
+function printBuiltin(builtin: Builtin): string {
+  const desc = builtin.description ?? "no description yet, sorry!";
+  const type = builtin.type.slice(1, -1);
+  return `<h3>${builtin.name}</h3><pre><code>${type}</code></pre><p>${desc}</p>`;
+}
+
+const builtins = comments.map(parseComment);
+
+const groups = Object.entries(Object.groupBy(builtins, (b) => b.category));
+
+export const content = groups.map(printGroup).join("\n\n");
