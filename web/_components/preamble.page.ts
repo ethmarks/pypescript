@@ -125,7 +125,7 @@ function printBuiltin(builtin: Builtin): string {
   let example = builtin.example ?? "";
   if (example) {
     if (example.startsWith("* ")) example = example.slice(2);
-    example = example.replaceAll("\n * ", "\n");
+    example = example.replaceAll("\n * ", "\n").replaceAll("\n *\n", "\n\n");
 
     if (example.includes("```")) example = "\n" + example;
     example = "Example: " + example;

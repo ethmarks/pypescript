@@ -358,9 +358,6 @@ export const atan = (x) => Math.atan(x);
  * @type {() => number}
  * @category Math
  * @description [Euler's number](https://en.wikipedia.org/wiki/E_(mathematical_constant)).
- *
- * The reason that this is a `() => number` thunk rather than just a `number`
- * constant is that all Pypescript builtins are tanks for consistency.
  */
 export const euler = () => Math.E;
 
@@ -368,9 +365,6 @@ export const euler = () => Math.E;
  * @type {() => number}
  * @category Math
  * @description [Pi](https://en.wikipedia.org/wiki/Pi).
- *
- * The reason that this is a `() => number` thunk rather than just a `number`
- * constant is that all Pypescript builtins are tanks for consistency.
  */
 export const pi = () => Math.PI;
 
@@ -472,29 +466,125 @@ export const or = (b) => (a) => a || b;
 // CONTROL FLOW STUFF
 //
 
-/** @type {<T>(data: T) => T} */
+/**
+ * @type {<T>(data: T) => T}
+ * @category Control Flow
+ * @description The identity function; immediately returns whatever is pyped
+ * into it.
+ *
+ * Equivalent to `{it |> that}`.
+ *
+ * Useful for higher-order tanks which take tanks as arguments, such as
+ * `branchWith`. Otherwise it's pretty much useless.
+ *
+ * @example
+ * In this tank, unless the input satisfies `(3 |> mod) >> (0 |> eq)` (i.e.
+ * it's divisible by 3), the tank returns it unchanged using `id`.
+ * ```
+ * $doubleEveryThirdNum
+ * <| (3 |> mod) >> (0 |> eq)
+ * |> (id |> (2 |> mul |> branchWith))
+ *
+ * 1 |> (20 |> range)
+ * |> ($doubleEveryThirdNum |> map)
+ * |> print
+ * % [1, 2, 6, 4, 5, 12, 7, 8, 18, 10, 11, 24, 13, 14, 30, 16, 17, 36, 19]
+ * ```
+ */
 export const id = (data) => data;
 
-/** @type {<T>(data: T) => (it: undefined) => T} */
+/**
+ * @type {<T>(data: T) => (it: undefined) => T}
+ * @category Control Flow
+ * @description Converts a value into a [thunk](https://en.wikipedia.org/wiki/Thunk):
+ * a tank which doesn't reference its `it` and just returns the original value.
+ *
+ * Useful for higher-order tanks which take tanks as arguments, such as
+ * `branchWith`.
+ *
+ * If you pair `thunk` with `exec` in a pypeline, they cancel out:
+ * `5 |> thunk |> exec |> print`.
+ */
 export const thunk = (data) => (it) => data;
 
-/** @type {<T>(onTrue: T) => <F>(onFalse: F) => (bool: boolean) => T | F} */
+/**
+ * @type {<T>(onTrue: T) => <F>(onFalse: F) => (bool: boolean) => T | F}
+ * @category Control Flow
+ * @description Condition; chooses between two values. Curried ternary function,
+ * which takes onTrue (`any`), then onFalse (`any`), and finally bool
+ * (`boolean`). If the condition is false, it returns the value of onFalse, and
+ * if the condition is true, it returns the value of onTrue.
+ *
+ * Special case of `branch` where `onTrue` and `onFalse` are both thunks;
+ * equivalent to `thunk >> (thunk >> branch)`
+ */
 export const cond = (onTrue) => (onFalse) => (bool) => bool ? onTrue : onFalse;
 
-/** @type {<T>(onTrue: (it: undefined) => T) => <F>(onFalse: (it: undefined) => F) => (bool: boolean) => T | F} */
+/**
+ * @type {<T>(onTrue: (it: undefined) => T) => <F>(onFalse: (it: undefined) => F) => (bool: boolean) => T | F}
+ * @category Control Flow
+ * @description Uses a value to choose between two nullary tanks, executes the
+ * chosen tank, and returns the result.
+ */
 export const branch = (onTrue) => (onFalse) => (bool) =>
   bool ? onTrue(undefined) : onFalse(undefined);
 
-/** @type {<V,T,F>(onTrue: (it: V) => T) => (onFalse: (it: V) => F) => (predicate: (it: V) => boolean) => (val: V) => T | F} */
+/**
+ * @type {<V,T,F>(onTrue: (it: V) => T) => (onFalse: (it: V) => F) => (predicate: (it: V) => boolean) => (val: V) => T | F}
+ * @category Control Flow
+ * @description Uses a value to choose between two tanks, then pypes the same
+ * value into the chosen tank and returns the result.
+ *
+ * @example
+ * ```
+ * $printWin <| ("you won! score is: " |> (add |> flip)) >> print
+ * $printLose <| ("you lost :( score is: " |> (add |> flip)) >> print
+ * $check <| 30 |> gte
+ * $endgame <| $check |> ($printLose |> ($printWin |> branchWith))
+ *
+ * 20 |> $endgame
+ * % you lost :( score is: 20
+ *
+ * 40 |> $endgame
+ * % you won! score is: 40
+ * ```
+ */
 export const branchWith = (onTrue) => (onFalse) => (predicate) => (val) =>
   predicate(val) ? onTrue(val) : onFalse(val);
 
-/** @type {(tank: (it: undefined) => undefined) => (bool: boolean) => void} */
+/**
+ * @type {(tank: (it: undefined) => undefined) => (bool: boolean) => void}
+ * @category Control Flow
+ * @description Executes a nullary tank when a condition is met.
+ *
+ * Only useful for side effects, since it doesn't return anything.
+ *
+ * @example
+ * ```
+ * $counter <| 0
+ * $check
+ * <| ((3 |> mod) >> (0 |> eq))
+ * >> ({$counter |> increment |> $counter} |> when)
+ *
+ * 1 |> (20 |> range)
+ * |> ($check |> map)
+ *
+ * $counter |> print
+ * % 6
+ * ```
+ */
 export const when = (tank) => (bool) => {
   if (bool) tank(undefined);
 };
 
-/** @type {(tank: (it: number) => undefined) => (count: number) => undefined} */
+/**
+ * @type {(tank: (it: number) => undefined) => (count: number) => undefined}
+ * @category Control Flow
+ * @description Executes a tank repeatedly a specified number of times. Only useful
+ * for side effects, since it doesn't return anything.
+ *
+ * @example `5 |> ({"hi!" |> print} |> repeat)` prints "hi!" five times.
+ */
 export const repeat = (tank) => (count) => {
   for (let i = 0; i < count; i++) tank(i);
 };
