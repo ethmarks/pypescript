@@ -12,7 +12,7 @@ export const __frame0 = { me: Object.create(null) };
  */
 export const __makeFrame = (parent) => ({ me: Object.create(null), parent });
 
-/** @type {(frame: Frame, key: string) => Frame} */
+/** @type {(frame: Frame, key: string) => Frame | null} */
 const __walkFrame = (frame, key) => {
   while (frame) {
     if (Object.hasOwn(frame.me, key)) return frame;
@@ -44,15 +44,15 @@ export const __joint = (f, g) => (it) => g(f(it));
 /**
  * @type {(frame: Frame) => (key: string) => <T>(value: T) => T}
  * @category Core
- * @description Stores a value in a store. The current implementation is
- * globally-scoped, but I plan to make it lexically-scoped eventually. It's a
- * curried binary function; the first argument is the key (`string`), and the
- * second is the value (`any`). It returns the value afterwards, so you can use
- * it in the middle of a pypeline if you want. For storing ordinary values, it's
- * usually more ergonomic to just pype into a valve, but the only way to
- * overwrite a valve which contains a tank is to use `store` directly.
+ * @description Stores a value in a store the same way that a valve does.
  *
- * @example `5 |> ("num" |> store)` will store `5` in `$num`, which is
+ * Uses lexical scoping.
+ *
+ * For storing ordinary values, it's usually more ergonomic to just pype into a
+ * valve, but the only way to overwrite a valve which contains a tank is to use
+ * `store` directly.
+ *
+ * @example `5 |> ("num" |> store)` stores `5` in `$num`, which is
  * equivalent to `5 |> $num`.
  */
 export const store = (frame) => (key) => (value) => {
@@ -64,13 +64,17 @@ export const store = (frame) => (key) => (value) => {
 /**
  * @type {(frame: Frame) => (key: string) => any}
  * @category Core
- * @description Retrieves a value from a store. Like with `store`, it's currently
- * globally-scoped but I intend to make it lexically-scoped eventually. It's a
- * unary function whose only argument is the key (`string`), and it returns the
- * value from that store. If the store is empty, it returns `undefined`. It
- * behaves identically to just pyping out of a valve, so the only reason to use
- * `read` directly is if you're using dynamically-named stores.
- * @example `"num" |> read |> print` will read the value of `$num` and print it,
+ * @description Retrieves a value from a store.
+ *
+ * It will throw a "Tried to pype out of empty valve" error if it can't find a
+ * store with the given key.
+ *
+ * There's not really a reason to use `read` explicitly unless you're using
+ * dynamically-named stores; in almost all cases, it's better to pype out of a
+ * valve. I mainly included it for symmetry with `store`, which _does_ have
+ * uses.
+ *
+ * @example `"num" |> read |> print` reads the value of `$num` and prints it,
  * which is equivalent to `$num |> print`
  */
 export const read = (frame) => (key) => {
@@ -82,21 +86,28 @@ export const read = (frame) => (key) => {
 };
 
 /**
- * @type {<T>(tank: (it: undefined) => T) => T}
+ * @type {<T>(tank: (it: any) => T) => T}
  * @category Core
  * @description Pypes `undefined` into a tank and returns its output. Useful if
  * you have a tank which doesn't reference its `it` parameter, and you want to
  * execute it for its side effects or for its output. It's a unary function
- * whose only argument is the tank (`(it: undefined) => any`) to execute.
- * @example `{5 |> that} |> exec |> print`
+ * whose only argument is the tank (`(it: any) => any`) to execute.
+
+ * @example
+ * ```
+ * {5 |> that} |> exec |> print
+ * % 5
+ * ```
  */
 export const exec = (tank) => tank(undefined);
 
 /**
  * @type {(data: any) => void}
  * @category Core
- * @description Prints the input to the console. Just uses `console.log` behind
- * the scenes.
+ * @description Prints a value out, to the console or terminal depending on
+ * where you're running it.
+ *
+ * Just uses `console.log` behind the scenes.
  */
 export const print = (data) => console.log(data);
 
@@ -237,7 +248,7 @@ export const ceil = (x) => Math.ceil(x);
 export const add = (b) => (a) => a + b;
 
 /**
- * @type {(a: number) => (b: number) => number}
+ * @type {(b: number) => (a: number) => number}
  * @description Subtracts two numbers. Takes the subtrahend `b` first and the
  * minuend `a` second, then performs `a - b`.
  * @category Math
@@ -245,7 +256,7 @@ export const add = (b) => (a) => a + b;
 export const sub = (b) => (a) => a - b;
 
 /**
- * @type {(a: number) => (b: number) => number}
+ * @type {(b: number) => (a: number) => number}
  * @description Multiplies two numbers. Takes the multiplier `b` first and the
  * multiplicand `a` second, then performs `a * b`.
  * @category Math
@@ -253,7 +264,7 @@ export const sub = (b) => (a) => a - b;
 export const mul = (b) => (a) => a * b;
 
 /**
- * @type {(a: number) => (b: number) => number}
+ * @type {(b: number) => (a: number) => number}
  * @description Divides two numbers. Takes the divisor `b` first and the
  * dividend `a` second, then performs `a / b`.
  * @category Math
@@ -261,19 +272,19 @@ export const mul = (b) => (a) => a * b;
 export const div = (b) => (a) => a / b;
 
 /**
- * @type {(a: number) => (b: number) => number}
+ * @type {(b: number) => (a: number) => number}
  * @description Divides two numbers and returns the remainder. Takes the
  * modulus `b` first and the dividend `a` second, then performs `a % b`.
  *
  * This argument order is useful for modular arithmetic, but if you're trying to
  * calculate the divisors/factors of a number, you may want to invert the
- * argument order using `mod |> flip`
+ * argument order using `mod |> flip`.
  * @category Math
  */
 export const mod = (b) => (a) => a % b;
 
 /**
- * @type {(a: number) => (b: number) => number}
+ * @type {(b: number) => (a: number) => number}
  * @description Exponentiates two numbers. Takes the power `b` first and the
  * base `a` second, then performs `a ** b` (aka `a ^ b`).
  * @category Math
@@ -281,7 +292,7 @@ export const mod = (b) => (a) => a % b;
 export const pow = (b) => (a) => a ** b;
 
 /**
- * @type {(a: number) => (b: number) => number}
+ * @type {(b: number) => (a: number) => number}
  * @description Root of two numbers. Takes the degree `b` first and the
  * radicand `a` second, then performs `a ** (1/b)` (aka `ᵇ√a`, btw look at my
  * fancy unicode math).
@@ -293,9 +304,9 @@ export const pow = (b) => (a) => a ** b;
 export const root = (b) => (a) => b === 2 ? Math.sqrt(a) : a ** (1 / b);
 
 /**
- * @type {(a: number) => (b: number | "nat") => number}
+ * @type {(b: number | "nat") => (a: number) => number}
  * @category Math
- * @description Logarithm of two numbers. Takes argument `b` first and base
+ * @description Logarithm of two numbers. Takes base `b` first and argument
  * `a` second, then performs `log_b(a)`.
  *
  * There are a few special cases for the argument:
@@ -387,7 +398,7 @@ export const pi = () => Math.PI;
 export const not = (x) => !x;
 
 /**
- * @type {(a: any) => (b: any) => boolean}
+ * @type {(b: any) => (a: any) => boolean}
  * @category Logic
  * @description Equal. Uses `===` (aka [strict equality](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Strict_equality))
  * behind the scenes.
@@ -413,7 +424,7 @@ export const not = (x) => !x;
 export const eq = (b) => (a) => a === b;
 
 /**
- * @type {(a: any) => (b: any) => boolean}
+ * @type {(b: any) => (a: any) => boolean}
  * @category Logic
  * @description Not equal to. Uses `!==` (aka strict inequality) behind the
  * scenes.
@@ -423,42 +434,42 @@ export const eq = (b) => (a) => a === b;
 export const neq = (b) => (a) => a !== b;
 
 /**
- * @type {(a: any) => (b: any) => boolean}
+ * @type {(b: any) => (a: any) => boolean}
  * @category Logic
  * @description Greater than.
  */
 export const gt = (b) => (a) => a > b;
 
 /**
- * @type {(a: any) => (b: any) => boolean}
+ * @type {(b: any) => (a: any) => boolean}
  * @category Logic
  * @description Greater than or equal to.
  */
 export const gte = (b) => (a) => a >= b;
 
 /**
- * @type {(a: any) => (b: any) => boolean}
+ * @type {(b: any) => (a: any) => boolean}
  * @category Logic
  * @description Less than.
  */
 export const lt = (b) => (a) => a < b;
 
 /**
- * @type {(a: any) => (b: any) => boolean}
+ * @type {(b: any) => (a: any) => boolean}
  * @category Logic
  * @description Less than or equal to.
  */
 export const lte = (b) => (a) => a <= b;
 
 /**
- * @type {(a: any) => (b: any) => boolean}
+ * @type {(b: any) => (a: any) => boolean}
  * @category Logic
  * @description Logical AND.
  */
 export const and = (b) => (a) => a && b;
 
 /**
- * @type {(a: any) => (b: any) => boolean}
+ * @type {(b: any) => (a: any) => boolean}
  * @category Logic
  * @description Logical OR.
  */
@@ -515,7 +526,7 @@ export const _false = () => false;
 export const id = (data) => data;
 
 /**
- * @type {<T>(data: T) => (it: undefined) => T}
+ * @type {<T>(data: T) => (it: any) => T}
  * @category Control Flow
  * @description Converts a value into a [thunk](https://en.wikipedia.org/wiki/Thunk):
  * a tank which doesn't reference its `it` and just returns the original value.
@@ -536,8 +547,7 @@ export const thunk = (data) => (it) => data;
  * (`boolean`). If the condition is false, it returns the value of onFalse, and
  * if the condition is true, it returns the value of onTrue.
  *
- * Special case of `branch` where `onTrue` and `onFalse` are both thunks;
- * equivalent to `thunk >> (thunk >> branch)`
+ * Special case of `branch` where `onTrue` and `onFalse` are both thunks.
  *
  * @example
  * ```
@@ -552,9 +562,9 @@ export const thunk = (data) => (it) => data;
 export const cond = (onTrue) => (onFalse) => (bool) => bool ? onTrue : onFalse;
 
 /**
- * @type {<T>(onTrue: (it: undefined) => T) => <F>(onFalse: (it: undefined) => F) => (bool: boolean) => T | F}
+ * @type {<T>(onTrue: (it: any) => T) => <F>(onFalse: (it: any) => F) => (bool: boolean) => T | F}
  * @category Control Flow
- * @description Uses a value to choose between two nullary tanks, executes the
+ * @description Uses a value to choose between two thunks, executes the
  * chosen tank, and returns the result.
  */
 export const branch = (onTrue) => (onFalse) => (bool) =>
@@ -586,9 +596,9 @@ export const branchWith = (onTrue) => (onFalse) => (predicate) => (val) =>
   predicate(val) ? onTrue(val) : onFalse(val);
 
 /**
- * @type {(tank: (it: undefined) => undefined) => (bool: boolean) => void}
+ * @type {(tank: (it: any) => void) => (bool: boolean) => void}
  * @category Control Flow
- * @description Executes a nullary tank when a condition is met.
+ * @description Executes a thunk when a condition is met.
  *
  * Only useful for side effects, since it doesn't return anything.
  *
@@ -612,19 +622,20 @@ export const when = (tank) => (bool) => {
 };
 
 /**
- * @type {(tank: (it: number) => undefined) => (count: number) => undefined}
+ * @type {(tank: (it: number) => void) => (count: number) => void}
  * @category Control Flow
- * @description Executes a tank repeatedly a specified number of times. Only useful
- * for side effects, since it doesn't return anything.
+ * @description Executes a tank repeatedly a specified number of times. Also passes the current index into the tank.
+ *
+ * Only really useful for side effects, since it doesn't return anything.
  *
  * @example
  * ```
- * 5 |> ({"hi!" |> print} |> repeat)
- * % hi!
- * % hi!
- * % hi!
- * % hi!
- * % hi!
+ * 5 |> (print |> repeat)
+ * % 0
+ * % 1
+ * % 2
+ * % 3
+ * % 4
  * ```
  */
 export const repeat = (tank) => (count) => {
@@ -675,10 +686,10 @@ export const map = (tank) => (list) => list.map(tank);
 export const filter = (predicate) => (list) => list.filter(predicate);
 
 /**
- * @type {<V,A>(tank: (acc: A) => (it: V) => A) => (list: V[]) => A | undefined}
+ * @type {<V,A>(tank: (it: V) => (acc: A) => A) => (list: V[]) => A | void}
  * @category List
  * @description Left-associative [fold](https://en.wikipedia.org/wiki/Fold_(higher-order_function)).
- * Takes a binary tank where the first argument is the accumulator and the second is the current value.
+ * Takes a binary tank where the first argument is the current value and the second is the accumulator.
  * Initializing the accumulator with the first element of the list, it
  * successively passes each remaining element of the list into the tank and uses
  * the result as the next accumulator. A common use is summing a list.
@@ -703,25 +714,25 @@ export const filter = (predicate) => (list) => list.filter(predicate);
  */
 export const fold = (tank) => (list) => {
   if (list.length === 0) return undefined;
-  return list.slice(1).reduce((acc, item) => tank(acc)(item), list[0]);
+  return list.slice(1).reduce((acc, item) => tank(item)(acc), list[0]);
 };
 
 /**
- * @type {<V,A>(tank: (acc: A) => (it: V) => A) => (initial: A) => (list: V[]) => A}
+ * @type {<V,A>(tank: (it: V) => (acc: A) => A) => (initial: A) => (list: V[]) => A}
  * @category List
  * @description Left-associative fold which lets you specify the initial value.
  *
  * @example
  * First few digits of [Champernowne's constant](https://en.wikipedia.org/wiki/Champernowne_constant)
  * ```
- * 0 |> (20 |> range)
- * |> ("Champernowne's constant: " |> (stringify >> add |> foldl))
+ * 1 |> (20 |> range)
+ * |> ("Champernowne's constant: 0." |> (stringify >> add |> foldl))
  * |> print
- * % Champernowne's constant: 012345678910111213141516171819
+ * % Champernowne's constant: 0.12345678910111213141516171819
  * ```
  */
 export const foldl = (tank) => (initial) => (list) =>
-  list.reduce((acc, item) => tank(acc)(item), initial);
+  list.reduce((acc, item) => tank(item)(acc), initial);
 
 /**
  * @type {<V,A>(tank: (it: V) => (acc: A) => A) => (initial: A) => (list: V[]) => A}
@@ -742,14 +753,14 @@ export const foldl = (tank) => (initial) => (list) =>
  * "abc" |> ("" |> split)
  * |> ("" |> (add |> foldr))
  * |> print
- * % bca
+ * % cba
  * ```
  */
 export const foldr = (tank) => (initial) => (list) =>
   list.reduceRight((acc, item) => tank(item)(acc), initial);
 
 /**
- * @type {<T>(tank: (it: T) => undefined) => (list: T[]) => undefined}
+ * @type {<T>(tank: (it: T) => void) => (list: T[]) => void}
  * @category List
  * @description Passes each element of a list into a tank. Only useful for side
  * effects, since it doesn't return anything.
@@ -757,7 +768,7 @@ export const foldr = (tank) => (initial) => (list) =>
  * @example
  * ```
  * 0 |> (5 |> range)
- * |> (("num: " |> (add |> flip)) >> print |> each)'
+ * |> (("num: " |> (add |> flip)) >> print |> each)
  * % num: 0
  * % num: 1
  * % num: 2
@@ -882,14 +893,14 @@ export const split = (separator) => (str) => str.split(separator);
  * |> lines
  * |> print
  * % [
- * % "{           ",
- * % "  \"hi\": [ ",
- * % "    1,      ",
- * % "    2,      ",
- * % "    3,      ",
- * % "    4       ",
- * % "  ]         ",
- * % "}           "
+ * % "{"          ,
+ * % "  \"hi\": [",
+ * % "    1,"     ,
+ * % "    2,"     ,
+ * % "    3,"     ,
+ * % "    4"      ,
+ * % "  ]"        ,
+ * % "}"
  * % ]
  * ```
  */
@@ -959,14 +970,14 @@ export const upper = (str) => str.toUpperCase();
 /**
  * @type {(str: string) => string}
  * @category String
- * @description Replaces every lowercase character with its uppercase version.
+ * @description Replaces every uppercase character with its lowercase version.
  */
 export const lower = (str) => str.toLowerCase();
 
 /**
  * @type {(val: any) => string}
  * @category String
- * @description Converts a value to a string
+ * @description Converts a value to a string.
  *
  * Uses JavaScript's [`String()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String)
  * constructor, so it doesn't throw on `undefined` or any other objects that
