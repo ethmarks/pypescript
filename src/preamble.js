@@ -194,12 +194,6 @@ export const flip = (func) => {
 //
 
 /**
- * @typedef {() => number} NullaryNum
- * @typedef {(x: number) => number} UnaryNum
- * @typedef {(a: number) => (b: number) => number} BinaryNum
- */
-
-/**
  * @type {(x: number) => number}
  * @description Increments a number by 1. Equivalent to `1 |> add`.
  * @category Math
@@ -234,45 +228,86 @@ export const floor = (x) => Math.floor(x);
  */
 export const ceil = (x) => Math.ceil(x);
 
-/** @type {UnaryNum} */
-export const sin = (x) => Math.sin(x);
-/** @type {UnaryNum} */
-export const cos = (x) => Math.cos(x);
-/** @type {UnaryNum} */
-export const tan = (x) => Math.tan(x);
-/** @type {UnaryNum} */
-export const asin = (x) => Math.asin(x);
-/** @type {UnaryNum} */
-export const acos = (x) => Math.acos(x);
-/** @type {UnaryNum} */
-export const atan = (x) => Math.atan(x);
-
 /**
- * Add gets a special type because it can do strings too
- *
  * @type {(b: number | string) => (a: number | string) => (number | string)}
+ * @description Adds two numbers. Takes the addend `b` first and the augend `a`
+ * second, then performs `a + b`. Works on both numbers and strings.
+ * @category Math
  */
 export const add = (b) => (a) => a + b;
 
-/** @type {BinaryNum} */
+/**
+ * @type {(a: number) => (b: number) => number}
+ * @description Subtracts two numbers. Takes the subtrahend `b` first and the
+ * minuend `a` second, then performs `a - b`.
+ * @category Math
+ */
 export const sub = (b) => (a) => a - b;
 
-/** @type {BinaryNum} */
+/**
+ * @type {(a: number) => (b: number) => number}
+ * @description Multiplies two numbers. Takes the multiplier `b` first and the
+ * multiplicand `a` second, then performs `a * b`.
+ * @category Math
+ */
 export const mul = (b) => (a) => a * b;
 
-/** @type {BinaryNum} */
+/**
+ * @type {(a: number) => (b: number) => number}
+ * @description Divides two numbers. Takes the divisor `b` first and the
+ * dividend `a` second, then performs `a / b`.
+ * @category Math
+ */
 export const div = (b) => (a) => a / b;
 
-/** @type {BinaryNum} */
+/**
+ * @type {(a: number) => (b: number) => number}
+ * @description Divides two numbers and returns the remainder. Takes the
+ * modulus `b` first and the dividend `a` second, then performs `a % b`.
+ *
+ * This argument order is useful for modular arithmetic, but if you're trying to
+ * calculate the divisors/factors of a number, you may want to invert the
+ * argument order using `mod |> flip`
+ * @category Math
+ */
 export const mod = (b) => (a) => a % b;
 
-/** @type {BinaryNum} */
+/**
+ * @type {(a: number) => (b: number) => number}
+ * @description Exponentiates two numbers. Takes the power `b` first and the
+ * base `a` second, then performs `a ** b` (aka `a ^ b`).
+ * @category Math
+ */
 export const pow = (b) => (a) => a ** b;
 
-/** @type {BinaryNum} */
+/**
+ * @type {(a: number) => (b: number) => number}
+ * @description Root of two numbers. Takes the degree `b` first and the
+ * radicand `a` second, then performs `a ** (1/b)` (aka `ᵇ√a`, btw look at my
+ * fancy unicode math).
+ *
+ * If the degree is exactly 2, it uses the native `Math.sqrt` function.
+ * Otherwise, it uses exponentiation by a reciprocal power.
+ * @category Math
+ */
 export const root = (b) => (a) => b === 2 ? Math.sqrt(a) : a ** (1 / b);
 
-/** @type {(a: number) => (b: number | "nat") => number} */
+/**
+ * @type {(a: number) => (b: number | "nat") => number}
+ * @category Math
+ * @description Logarithm of two numbers. Takes argument `b` first and base
+ * `a` second, then performs `log_b(a)`.
+ *
+ * There are a few special cases for the argument:
+ *
+ * * b = 10: uses `Math.log10`
+ * * b = 2: uses `Math.log2`
+ * * b = "nat": uses `Math.log` (aka natural logarithm)
+ *
+ * If the argument isn't one of those special cases, it uses the [change of base
+ * formula](https://en.wikipedia.org/wiki/List_of_logarithmic_identities#Changing_the_base)
+ * to express `log_b(a)` as `log(a) / log(b)`.
+ */
 export const log = (b) => (a) =>
   b === "nat"
     ? Math.log(a)
@@ -282,10 +317,59 @@ export const log = (b) => (a) =>
     ? Math.log2(a)
     : Math.log(a) / Math.log(b);
 
-/** @type {NullaryNum} */
+/**
+ * @type {(x: number) => number}
+ * @category Math
+ * @description Trigonometric sine.
+ */
+export const sin = (x) => Math.sin(x);
+/**
+ * @type {(x: number) => number}
+ * @category Math
+ * @description Trigonometric cosine.
+ */
+export const cos = (x) => Math.cos(x);
+/**
+ * @type {(x: number) => number}
+ * @category Math
+ * @description Trigonometric tangent.
+ */
+export const tan = (x) => Math.tan(x);
+/**
+ * @type {(x: number) => number}
+ * @category Math
+ * @description Trigonometric inverse sine.
+ */
+export const asin = (x) => Math.asin(x);
+/**
+ * @type {(x: number) => number}
+ * @category Math
+ * @description Trigonometric inverse cosine.
+ */
+export const acos = (x) => Math.acos(x);
+/**
+ * @type {(x: number) => number}
+ * @category Math
+ * @description Trigonometric inverse tangent.
+ */
+export const atan = (x) => Math.atan(x);
+
+/**
+ * @type {() => number}
+ * @category Math
+ * @description [Euler's number](https://en.wikipedia.org/wiki/E_(mathematical_constant)).
+ * The reason that this is a `() => number` thunk rather than just a `number`
+ * constant is that all Pypescript builtins are tanks for consistency.
+ */
 export const euler = () => Math.E;
 
-/** @type {NullaryNum} */
+/**
+ * @type {() => number}
+ * @category Math
+ * @description [Pi](https://en.wikipedia.org/wiki/Pi). The reason that this is
+ * a `() => number` thunk rather than just a `number` constant is that all
+ * Pypescript builtins are tanks for consistency.
+ */
 export const pi = () => Math.PI;
 
 //
