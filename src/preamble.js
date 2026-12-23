@@ -44,6 +44,16 @@ export const __joint = (f, g) => (it) => g(f(it));
 /**
  * @type {(frame: Frame) => (key: string) => <T>(value: T) => T}
  * @category Core
+ * @description Stores a value in a store. The current implementation is
+ * globally-scoped, but I plan to make it lexically-scoped eventually. It's a
+ * curried binary function; the first argument is the key (`string`), and the
+ * second is the value (`any`). It returns the value afterwards, so you can use
+ * it in the middle of a pypeline if you want. For storing ordinary values, it's
+ * usually more ergonomic to just pype into a valve, but the only way to
+ * overwrite a valve which contains a tank is to use `store` directly.
+ *
+ * @example `5 |> ("num" |> store)` will store `5` in `$num`, which is
+ * equivalent to `5 |> $num`.
  */
 export const store = (frame) => (key) => (value) => {
   frame = __walkFrame(frame, key) ?? frame;
@@ -54,6 +64,14 @@ export const store = (frame) => (key) => (value) => {
 /**
  * @type {(frame: Frame) => (key: string) => any}
  * @category Core
+ * @description Retrieves a value from a store. Like with `store`, it's currently
+ * globally-scoped but I intend to make it lexically-scoped eventually. It's a
+ * unary function whose only argument is the key (`string`), and it returns the
+ * value from that store. If the store is empty, it returns `undefined`. It
+ * behaves identically to just pyping out of a valve, so the only reason to use
+ * `read` directly is if you're using dynamically-named stores.
+ * @example `"num" |> read |> print` will read the value of `$num` and print it,
+ * which is equivalent to `$num |> print`
  */
 export const read = (frame) => (key) => {
   frame = __walkFrame(frame, key) ?? frame;
@@ -66,31 +84,61 @@ export const read = (frame) => (key) => {
 /**
  * @type {<T>(tank: (it: undefined) => T) => T}
  * @category Core
+ * @description Pypes `undefined` into a tank and returns its output. Useful if
+ * you have a tank which doesn't reference its `it` parameter, and you want to
+ * execute it for its side-effects or for its output. It's a unary function
+ * whose only argument is the tank (`(it: undefined) => any`) to execute.
+ * @example `{5 |> that} |> exec |> print`
  */
 export const exec = (tank) => tank(undefined);
 
-/** @type {(data: any) => void} */
+/**
+ * @type {(data: any) => void}
+ * @category Core
+ * @description Prints the input to the console. Just uses `console.log` behind
+ * the scenes.
+ */
 export const print = (data) => console.log(data);
 
-/** @type {<T>(data: T) => T} */
+/**
+ * @type {<T>(data: T) => T}
+ * @category Core
+ * @description Exactly the same as `print`, but it returns the original value,
+ * so you can put it in the middle of a pypeline.
+ */
 export const peek = (data) => {
   console.log(data);
   return data;
 };
 
 /**
- * Adding a correct type to this would be really really complicated and I have
- * no idea how to do it lol, so this type is just an approximation. I'll give a
- * usage example instead.
+ * @type {(n: number) => (func: (...args: any[]) => any) => (a: any) => any}
+ * @category Core
  *
- * @typedef {(n: number) => (func: (...args: any[]) => any) => (a: any) => any} CurryBuiltin
- * @type {CurryBuiltin}
+ * @description Transforms a variadic function into a curried tank. Since it's
+ * impossible to define, invoke, or express polyadic tanks in Pypescript, this
+ * is exclusively for default JavaScript functions and external library
+ * functions. It's a curried binary function; the first argument is the number
+ * of arguments that the variadic function has (`number`), and the second
+ * argument is the variadic function which you want to curry-ify.
+ *
+ * Note that by default, curryl preserves the argument order of the function,
+ * which means that the first argument is the base and the second argument is
+ * the exponent, which is the opposite of the data-last approach of most of
+ * Pypescript builtins. If you want to make it data-last, you can use `curryr`
+ * (curry right).
+ *
+ * Also note that the type signature is just an approximation, because these
+ * kinds of functions are really tricky.
+ *
+ * @alias curry
  *
  * @example
- *
- * 	const subThree = (a, b, c) => (a - b) - c;
- * 	const subThreeCurriedL = curryl(3)(subThree);
- * 	console.log(subThree(5,2,1) === subThreeCurriedL(5)(2)(1)); // true
+ * ```
+ * $customPow <| Math.pow |> (2 |> curryl)
+ * 2 |> (5 |> $customPow) |> print
+ * % 25
+ * ```
  */
 export const curryl = (n) => (func) => {
   return function curried(...args) {
@@ -100,17 +148,17 @@ export const curryl = (n) => (func) => {
 };
 
 /**
- * Adding a correct type to this would be really really complicated and I have
- * no idea how to do it lol, so this type is just an approximation. I'll give a
- * usage example instead.
+ * @description Alias of curryl
+ * @category Core
+ */
+export const curry = curryl;
+
+/**
+ * @type {(n: number) => (func: (...args: any[]) => any) => (a: any) => any}
+ * @category Core
  *
- * @type {CurryBuiltin}
- *
- * @example
- *
- *  const subThree = (a, b, c) => (a - b) - c;
- *  const subThreeCurriedR = curryr(3)(subThree);
- *  console.log(subThree(5,2,1) === subThreeCurriedR(1)(2)(5)); // true
+ * @description Transforms a variadic function into a curried tank.
+ * See curryl for a more detailed explanation.
  */
 export const curryr = (n) => (func) => {
   return function curried(...args) {
@@ -120,24 +168,22 @@ export const curryr = (n) => (func) => {
 };
 
 /**
- * Adding a correct type to this would be really really complicated and I have
- * no idea how to do it lol, so this type is just an approximation. I'll give a
- * usage example instead.
+ * @type {<A,B,R>(func: (a: A) => (b: B) => R) => ((b: B) => (a: A) => R)}
+ * @category Core
  *
- * @type {CurryBuiltin}
+ * @description Flips the order of the first two arguments of a curried tank.
+ * This can be very helpful when partially applying curried tanks (e.g. to use
+ * in a joint or pypeline).
  *
  * @example
- *
- *  const subThree = (a, b, c) => (a - b) - c;
- *  const subThreeCurried = curry(3)(subThree);
- *  console.log(subThree(5,2,1) === subThreeCurried(5)(2)(1)); // true
- */
-export const curry = curryl;
-
-/**
- * Flips the argument order of a binary function.
- *
- * @type {<A,B,R>(func: (a: A) => (b: B) => R) => ((b: B) => (a: A) => R)}
+ * ```
+ * $nModTwelve <| 12 |> mod
+ * $twelveModN <| 12 |> (mod |> flip)
+ * 1 |> (12 |> range) |> ($nModTwelve |> map) |> print
+ * % [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+ * 1 |> (12 |> range) |> ($twelveModN |> map) |> print
+ * % [0, 0, 0, 0, 2, 0, 5, 4, 3, 2, 1]
+ * ```
  */
 export const flip = (func) => {
   return (b) => (a) => func(a)(b);
@@ -153,17 +199,39 @@ export const flip = (func) => {
  * @typedef {(a: number) => (b: number) => number} BinaryNum
  */
 
-/** @type {UnaryNum} */
+/**
+ * @type {(x: number) => number}
+ * @description Increments a number by 1. Equivalent to `1 |> add`.
+ * @category Math
+ */
 export const increment = (x) => x + 1;
 
-/** @type {UnaryNum} */
+/**
+ * @type {(x: number) => number}
+ * @description Decrements a number by 1. Equivalent to `1 |> sub`.
+ * @category Math
+ */
 export const decrement = (x) => x - 1;
 
-/** @type {UnaryNum} */
+/**
+ * @type {(x: number) => number}
+ * @description Rounds a number to the nearest integer using `Math.round`.
+ * @category Math
+ */
 export const round = (x) => Math.round(x);
-/** @type {UnaryNum} */
+
+/**
+ * @type {(x: number) => number}
+ * @description Rounds a number down to the nearest integer using `Math.floor`.
+ * @category Math
+ */
 export const floor = (x) => Math.floor(x);
-/** @type {UnaryNum} */
+
+/**
+ * @type {(x: number) => number}
+ * @description Rounds a number up to the nearest integer using `Math.ceil`.
+ * @category Math
+ */
 export const ceil = (x) => Math.ceil(x);
 
 /** @type {UnaryNum} */
