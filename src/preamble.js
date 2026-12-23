@@ -358,6 +358,7 @@ export const atan = (x) => Math.atan(x);
  * @type {() => number}
  * @category Math
  * @description [Euler's number](https://en.wikipedia.org/wiki/E_(mathematical_constant)).
+ *
  * The reason that this is a `() => number` thunk rather than just a `number`
  * constant is that all Pypescript builtins are tanks for consistency.
  */
@@ -366,9 +367,10 @@ export const euler = () => Math.E;
 /**
  * @type {() => number}
  * @category Math
- * @description [Pi](https://en.wikipedia.org/wiki/Pi). The reason that this is
- * a `() => number` thunk rather than just a `number` constant is that all
- * Pypescript builtins are tanks for consistency.
+ * @description [Pi](https://en.wikipedia.org/wiki/Pi).
+ *
+ * The reason that this is a `() => number` thunk rather than just a `number`
+ * constant is that all Pypescript builtins are tanks for consistency.
  */
 export const pi = () => Math.PI;
 
@@ -377,36 +379,93 @@ export const pi = () => Math.PI;
 //
 
 /**
- * @typedef {(x: boolean) => boolean} UnaryBool
- * @typedef {(a: boolean) => (b: boolean) => boolean} BinaryBool
- * @typedef {(a: any) => (b: any) => boolean} BinaryAny
+ * @type {(x: any) => boolean}
+ * @category Logic
+ * @description [Logical NOT](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Logical_NOT).
+ * Returns `true` for [falsy](https://developer.mozilla.org/en-US/docs/Glossary/Falsy)
+ * values and `false` for [truthy](https://developer.mozilla.org/en-US/docs/Glossary/Truthy)
+ * values.
+ *
+ * Note that it will *gleefully* coerce non-boolean inputs in ways that you
+ * probably won't expect. `""` is falsy, but `[]` is truthy. Go figure.
+ * JavaScript go brrrrr.
  */
-
-/** @type {UnaryBool} */
 export const not = (x) => !x;
 
-/** @type {BinaryAny} */
+/**
+ * @type {(a: any) => (b: any) => boolean}
+ * @category Logic
+ * @description [Strict equality](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Strict_equality).
+ *
+ * @example
+ * ```
+ * 5 |> (5 |> eq) |> print
+ * % true
+ *
+ * 5 |> (4 |> eq) |> print
+ * % false
+ *
+ * $arr <| 1 |> (5 |> range)
+ * $arr |> ($arr |> eq) |> print
+ * % true
+ *
+ * $arr1 <| 1 |> (5 |> range)
+ * $arr2 <| 1 |> (5 |> range)
+ * $arr1 |> ($arr2 |> eq) |> print
+ * % false
+ * ```
+ */
 export const eq = (b) => (a) => a === b;
 
-/** @type {BinaryAny} */
+/**
+ * @type {(a: any) => (b: any) => boolean}
+ * @category Logic
+ * @description Strict inequality
+ *
+ * Equivalent to `eq >> not`.
+ */
 export const neq = (b) => (a) => a !== b;
 
-/** @type {BinaryBool} */
+/**
+ * @type {(a: any) => (b: any) => boolean}
+ * @category Logic
+ * @description Greater than
+ */
 export const gt = (b) => (a) => a > b;
 
-/** @type {BinaryBool} */
+/**
+ * @type {(a: any) => (b: any) => boolean}
+ * @category Logic
+ * @description Greater than or equal
+ */
 export const gte = (b) => (a) => a >= b;
 
-/** @type {BinaryBool} */
+/**
+ * @type {(a: any) => (b: any) => boolean}
+ * @category Logic
+ * @description Less than
+ */
 export const lt = (b) => (a) => a < b;
 
-/** @type {BinaryBool} */
+/**
+ * @type {(a: any) => (b: any) => boolean}
+ * @category Logic
+ * @description Less than or equal
+ */
 export const lte = (b) => (a) => a <= b;
 
-/** @type {BinaryBool} */
+/**
+ * @type {BinaryBool}
+ * @category Logic
+ * @description Logical AND
+ */
 export const and = (b) => (a) => a && b;
 
-/** @type {BinaryBool} */
+/**
+ * @type {BinaryBool}
+ * @category Logic
+ * @description Logical OR
+ */
 export const or = (b) => (a) => a || b;
 
 //
