@@ -86,7 +86,7 @@ export const read = (frame) => (key) => {
  * @category Core
  * @description Pypes `undefined` into a tank and returns its output. Useful if
  * you have a tank which doesn't reference its `it` parameter, and you want to
- * execute it for its side-effects or for its output. It's a unary function
+ * execute it for its side effects or for its output. It's a unary function
  * whose only argument is the tank (`(it: undefined) => any`) to execute.
  * @example `{5 |> that} |> exec |> print`
  */
@@ -635,38 +635,215 @@ export const repeat = (tank) => (count) => {
 // LIST STUFF
 //
 
-/** @type {<O,N>(tank: (it: O) => N) => (list: O[]) => N[]} */
+/**
+ * @type {() => []}
+ * @category List
+ * @description Thunk of an empty list.
+ */
+export const list = () => [];
+
+/**
+ * @type {<O,N>(tank: (it: O) => N) => (list: O[]) => N[]}
+ * @category List
+ * @description Passes each element of a list through a tank and returns a
+ * list of the results.
+ *
+ * @example
+ * ```
+ * 1 |> (20 |> range)
+ * |> ((2 |> mul) |> map)
+ * |> print
+ * % [2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38]
+ * ```
+ */
 export const map = (tank) => (list) => list.map(tank);
 
-/** @type {<T>(tank: (it: T) => boolean) => (list: T[]) => T[]} */
-export const filter = (tank) => (list) => list.filter(tank);
+/**
+ * @type {<T>(predicate: (it: T) => boolean) => (list: T[]) => T[]}
+ * @category List
+ * @description Filters a list down to only the elements that pass the predicate.
+ *
+ * @example
+ * ```
+ * $divisorOf12 <| (12 |> (mod |> flip)) >> (0 |> eq)
+ * 1 |> (20 |> range)
+ * |> ($divisorOf12 |> filter)
+ * |> print
+ * % [1, 2, 3, 4, 6, 12]
+ * ```
+ */
+export const filter = (predicate) => (list) => list.filter(predicate);
 
-/** @type {<V,A>(tank: (it: V) => (acc: A) => A) => (initial: A) => (list: V[]) => A} */
+/**
+ * @type {<V,A>(tank: (acc: A) => (it: V) => A) => (list: V[]) => A | undefined}
+ * @category List
+ * @description Left-associative [fold](https://en.wikipedia.org/wiki/Fold_(higher-order_function)).
+ * Takes a binary tank where the first argument is the accumulator and the second is the current value.
+ * Initializing the accumulator with the first element of the list, it
+ * successively passes each remaining element of the list into the tank and uses
+ * the result as the next accumulator. A common use is summing a list.
+ *
+ * If you need explicit control over the initial value, use `foldl`, and if you
+ * need right-associativity, use `foldr`.
+ *
+ * Trivia: JavaScript calls this ["reduce"](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reduce)
+ * because it reduces a list into a single value, but Haskell calls it
+ * ["fold"](https://wiki.haskell.org/Fold) because it's like collapsing an
+ * accordion or folding a piece of paper repeatedly. I think "fold" is just a
+ * better name, so that's the one that I chose.
+ *
+ * @example
+ * Summing the numbers from 1 to 19
+ * ```
+ * 1 |> (20 |> range)
+ * |> (add |> fold)
+ * |> print
+ * % 190
+ * ```
+ */
+export const fold = (tank) => (list) => {
+  if (list.length === 0) return undefined;
+  return list.slice(1).reduce((acc, item) => tank(acc)(item), list[0]);
+};
+
+/**
+ * @type {<V,A>(tank: (acc: A) => (it: V) => A) => (initial: A) => (list: V[]) => A}
+ * @category List
+ * @description Left-associative fold which lets you specify the initial value.
+ *
+ * @example
+ * First few digits of [Champernowne's constant](https://en.wikipedia.org/wiki/Champernowne_constant)
+ * ```
+ * 0 |> (20 |> range)
+ * |> ("Champernowne's constant: " |> (stringify >> add |> foldl))
+ * |> print
+ * % Champernowne's constant: 012345678910111213141516171819
+ * ```
+ */
 export const foldl = (tank) => (initial) => (list) =>
-  list.reduce((acc, item) => tank(item)(acc), initial);
+  list.reduce((acc, item) => tank(acc)(item), initial);
 
-/** @type {<V,A>(tank: (it: V) => (acc: A) => A) => (initial: A) => (list: V[]) => A} */
+/**
+ * @type {<V,A>(tank: (it: V) => (acc: A) => A) => (initial: A) => (list: V[]) => A}
+ * @category List
+ * @description Right-associative fold.
+ *
+ * `foldl` is more natural and the one that you probably want to use most of the
+ * time, but there are definitely cases where foldr is useful.
+ *
+ * @example
+ * The difference between `foldl` and `foldr`
+ * ```
+ * "abc" |> ("" |> split)
+ * |> ("" |> (add |> foldl))
+ * |> print
+ * % abc
+ *
+ * "abc" |> ("" |> split)
+ * |> ("" |> (add |> foldr))
+ * |> print
+ * % bca
+ * ```
+ */
 export const foldr = (tank) => (initial) => (list) =>
   list.reduceRight((acc, item) => tank(item)(acc), initial);
 
-// nice little alias
-export const fold = foldl;
-
-/** @type {<T>(tank: (it: T) => undefined) => (list: T[]) => undefined} */
+/**
+ * @type {<T>(tank: (it: T) => undefined) => (list: T[]) => undefined}
+ * @category List
+ * @description Passes each element of a list into a tank. Only useful for side
+ * effects, since it doesn't return anything.
+ *
+ * @example
+ * ```
+ * 0 |> (5 |> range)
+ * |> (("num: " |> (add |> flip)) >> print |> each)'
+ * % num: 0
+ * % num: 1
+ * % num: 2
+ * % num: 3
+ * % num: 4
+ * ```
+ */
 export const each = (tank) => (list) => list.forEach(tank);
 
-/** @type {(index: number) => <T>(list: T[]) => T} */
-export const get = (index) => (list) => list[index];
+/**
+ * @type {(idx: number) => <T>(list: T[]) => T}
+ * @category List
+ * @description Gets the element of a list at the specified index. 0-indexed.
+ * @example
+ * The 2nd index (third ordinal) of the numbers divisible by 7.
+ * ```
+ * 1 |> (100 |> range)
+ * |> ((7 |> mod) >> (0 |> eq) |> filter)
+ * |> (2 |> index)
+ * |> print
+ * % 21
+ * ```
+ */
+export const index = (idx) => (list) => list[idx];
 
-/** @type {<T>(item: T) => (list: T[]) => T[]} */
+/**
+ * @type {<T>(item: T) => (list: T[]) => T[]}
+ * @category List
+ * @description Appends an element to a list.
+ */
 export const push = (item) => (list) => [...list, item];
 
-/** @type {(list: any[] | string) => number} */
+/**
+ * @type {<T>(item: T) => (list: T[]) => T[]}
+ * @category List
+ * @description Prepends an element to a list.
+ *
+ * The name comes from Haskell's [`cons`](https://hackage.haskell.org/package/reverse-list-0.3.0.0/docs/Data-List-Cons.html),
+ * short for "construct".
+ */
+export const cons = (item) => (list) => [item, ...list];
+
+/**
+ * @type {(list: any[] | string) => number}
+ * @category List
+ * @description The length of a list.
+ */
 export const length = (list) => list.length;
 
-/** @type {(end: number) => (start: number) => number[]} */
+/**
+ * @type {(end: number) => (start: number) => number[]}
+ * @category List
+ * @description Generates a list of integers between the start and end numbers.
+ *
+ * Includes the start but NOT the end.
+ *
+ * If the start is greater than the end, it returns an empty list. If you need a
+ * descending list, try generating it ascending and then pyping into `reverse`.
+ *
+ * @example
+ * ```
+ * 0 |> (5 |> range)
+ * |> print
+ * % [0, 1, 2, 3, 4]
+ *
+ * 10 |> (5 |> range)
+ * |> print
+ * % []
+ * ```
+ */
 export const range = (end) => (start) =>
-  Array.from({ length: end - start }).map((_, index) => index + start);
+  Array.from({ length: end - start }).map((_, idx) => idx + start);
+
+/**
+ * @type {<T>(list: T[]) => T[]}
+ * @category List
+ * @description Reverses a list.
+ *
+ * @example
+ * ```
+ * 0 |> (5 |> range)
+ * |> reverse
+ * |> print
+ * % [4, 3, 2, 1, 0]
+ */
+export const reverse = (list) => list.toReversed();
 
 //
 // STRING STUFF
