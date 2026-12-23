@@ -83,7 +83,9 @@ function parseComment({ name, jsdoc }: Comment): Builtin {
     } else if (state2 === "munching field content") {
       if (chars[i] === "@" || (chars[i + 1] === "*" && chars[i + 2] === "/")) {
         state2 = "munching fieldname";
-        fields[fieldnameMem.join("").trim()] = fieldcontnetMem.join("");
+        const name = fieldnameMem.join("").trim();
+        const content = fieldcontnetMem.join("").trim();
+        fields[name] = content;
         fieldnameMem = [];
         fieldcontnetMem = [];
       } else {
@@ -102,17 +104,48 @@ function parseComment({ name, jsdoc }: Comment): Builtin {
 }
 
 function printGroup([groupname, bs]: [string, Builtin[]]): string {
-  return `<h2>${groupname}</h2>` + bs.map(printBuiltin).join("\n");
+  return `## ${groupname}\n\n` + bs.map(printBuiltin).join("\n");
 }
 
 function printBuiltin(builtin: Builtin): string {
-  const desc = builtin.description ?? "no description yet, sorry!";
-  const type = builtin.type.slice(1, -1);
-  return `<h3>${builtin.name}</h3><pre><code>${type}</code></pre><p>${desc}</p>`;
+  let desc = builtin.description ?? "no description yet, sorry!";
+  desc = desc.replaceAll("\n *", "\n");
+
+  let type = builtin.type ?? "";
+  if (type) {
+    type = type
+      .trim()
+      .replaceAll("\n *", "")
+      .replaceAll("(frame: Frame) => ", "");
+    if (type.startsWith("{")) type = type.slice(1);
+    if (type.endsWith("}")) type = type.slice(0, -1);
+    type = "\`\`\`\n" + type + "\n\`\`\`";
+  }
+
+  let example = builtin.example ?? "";
+  if (example) {
+    if (example.startsWith("* ")) example = example.slice(2);
+    example = example.replaceAll("\n * ", "\n");
+
+    if (example.includes("```")) example = "\n" + example;
+    example = "Example: " + example;
+  }
+
+  return `
+  ### ${builtin.name}
+
+  ${type}
+
+  ${desc}
+
+  ${example}
+  `;
 }
 
 const builtins = comments.map(parseComment);
 
-const groups = Object.entries(Object.groupBy(builtins, (b) => b.category));
+const groups = Object.entries(
+  Object.groupBy(builtins, (b) => b.category.trim().replaceAll("\n *", "")),
+);
 
 export const content = groups.map(printGroup).join("\n\n");
