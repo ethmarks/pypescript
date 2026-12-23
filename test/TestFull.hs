@@ -21,10 +21,6 @@ fullTest = describe "full" $ do
     testFull
       greetExample
       "Hi Ethan! Your number is 42"
-  it "project euler 21" $
-    testFull
-      euler21Example
-      "31626"
   it "project euler 15" $
     testFull
       euler15Example
@@ -33,6 +29,10 @@ fullTest = describe "full" $ do
     testFull
       euler57Example
       "153"
+  it "project euler 21" $
+    testFull
+      euler21Example
+      "31626"
 
 testFull :: String -> String -> Expectation
 testFull code res =

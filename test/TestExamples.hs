@@ -27,12 +27,12 @@ greetExample =
   $greet <| {
     $number <| it
     that <| {
-    $name <| it
+      $name <| it
 
-    that <| "Hi "
-    |> ($name |> add)
-    |> ("! Your number is " |> add)
-    |> ($number |> add)
+      that <| "Hi "
+      |> ($name |> add)
+      |> ("! Your number is " |> add)
+      |> ($number |> add)
     }
   }
 
@@ -64,7 +64,7 @@ euler21Example =
 euler15Example :: String
 euler15Example =
   """
-  $factorial <| {1 |> (it |> increment |> range) |> (mul |> fold) |> that}
+  $factorial <| (increment >> (1 |> (range |> flip))) >> (mul |> fold)
 
   $choose <| {
     $k <| it

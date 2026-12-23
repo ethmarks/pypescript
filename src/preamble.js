@@ -1,5 +1,7 @@
-// This is the code that'll be injected into the compiler output. It has all the
-// builtins and internals.
+// PYPESCRIPT PREAMBLE
+// by Ethan Marks
+// https://github.com/ethmarks/pypescript
+//
 
 //
 // INTERNALS
