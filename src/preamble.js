@@ -389,7 +389,8 @@ export const not = (x) => !x;
 /**
  * @type {(a: any) => (b: any) => boolean}
  * @category Logic
- * @description [Strict equality](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Strict_equality).
+ * @description Equal. Uses `===` (aka [strict equality](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Strict_equality))
+ * behind the scenes.
  *
  * @example
  * ```
@@ -414,7 +415,8 @@ export const eq = (b) => (a) => a === b;
 /**
  * @type {(a: any) => (b: any) => boolean}
  * @category Logic
- * @description Strict inequality
+ * @description Not equal to. Uses `!==` (aka strict inequality) behind the
+ * scenes.
  *
  * Equivalent to `eq >> not`.
  */
@@ -423,44 +425,63 @@ export const neq = (b) => (a) => a !== b;
 /**
  * @type {(a: any) => (b: any) => boolean}
  * @category Logic
- * @description Greater than
+ * @description Greater than.
  */
 export const gt = (b) => (a) => a > b;
 
 /**
  * @type {(a: any) => (b: any) => boolean}
  * @category Logic
- * @description Greater than or equal
+ * @description Greater than or equal to.
  */
 export const gte = (b) => (a) => a >= b;
 
 /**
  * @type {(a: any) => (b: any) => boolean}
  * @category Logic
- * @description Less than
+ * @description Less than.
  */
 export const lt = (b) => (a) => a < b;
 
 /**
  * @type {(a: any) => (b: any) => boolean}
  * @category Logic
- * @description Less than or equal
+ * @description Less than or equal to.
  */
 export const lte = (b) => (a) => a <= b;
 
 /**
- * @type {BinaryBool}
+ * @type {(a: any) => (b: any) => boolean}
  * @category Logic
- * @description Logical AND
+ * @description Logical AND.
  */
 export const and = (b) => (a) => a && b;
 
 /**
- * @type {BinaryBool}
+ * @type {(a: any) => (b: any) => boolean}
  * @category Logic
- * @description Logical OR
+ * @description Logical OR.
  */
 export const or = (b) => (a) => a || b;
+
+// the reason _true and _false are prefixed with a single underscore is that
+// javascript doesn't allow me to name things "true" or "false". I've accounted
+// for this with special emitter rules that adds an underscore prefix if the
+// ident is "true" and "false".
+
+/**
+ * @type {() => boolean}
+ * @category Logic
+ * @description Thunk of truthyness.
+ */
+export const _true = () => true;
+
+/**
+ * @type {() => boolean}
+ * @category Logic
+ * @description Thunk of falsyness.
+ */
+export const _false = () => false;
 
 //
 // CONTROL FLOW STUFF
@@ -517,6 +538,16 @@ export const thunk = (data) => (it) => data;
  *
  * Special case of `branch` where `onTrue` and `onFalse` are both thunks;
  * equivalent to `thunk >> (thunk >> branch)`
+ *
+ * @example
+ * ```
+ * $fn <| "nope" |> ("yes!" |> cond)
+ *
+ * true |> exec |> $fn |> print
+ * % yes!
+ * false |> exec |> $fn |> print
+ * % nope
+ * ```
  */
 export const cond = (onTrue) => (onFalse) => (bool) => bool ? onTrue : onFalse;
 
@@ -537,16 +568,18 @@ export const branch = (onTrue) => (onFalse) => (bool) =>
  *
  * @example
  * ```
- * $printWin <| ("you won! score is: " |> (add |> flip)) >> print
- * $printLose <| ("you lost :( score is: " |> (add |> flip)) >> print
+ * $printWin <| ("you won! score is: " |> (add |> flip)) >> print >> true
+ * $printLose <| ("you lost :( score is: " |> (add |> flip)) >> print >> false
  * $check <| 30 |> gte
  * $endgame <| $check |> ($printLose |> ($printWin |> branchWith))
  *
- * 20 |> $endgame
- * % you lost :( score is: 20
- *
- * 40 |> $endgame
+ * 40 |> $endgame |> print
  * % you won! score is: 40
+ * % true
+ *
+ * 20 |> $endgame |> print
+ * % you lost :( score is: 20
+ * % false
  * ```
  */
 export const branchWith = (onTrue) => (onFalse) => (predicate) => (val) =>
@@ -562,15 +595,16 @@ export const branchWith = (onTrue) => (onFalse) => (predicate) => (val) =>
  * @example
  * ```
  * $counter <| 0
- * $check
- * <| ((3 |> mod) >> (0 |> eq))
- * >> ({$counter |> increment |> $counter} |> when)
+ * $check <| { $counter |> increment |> $counter } |> when
  *
- * 1 |> (20 |> range)
- * |> ($check |> map)
+ * true |> exec |> $check
+ * true |> exec |> $check
+ * false |> exec |> $check
+ * true |> exec |> $check
+ * false |> exec |> $check
  *
  * $counter |> print
- * % 6
+ * % 3
  * ```
  */
 export const when = (tank) => (bool) => {
@@ -583,7 +617,15 @@ export const when = (tank) => (bool) => {
  * @description Executes a tank repeatedly a specified number of times. Only useful
  * for side effects, since it doesn't return anything.
  *
- * @example `5 |> ({"hi!" |> print} |> repeat)` prints "hi!" five times.
+ * @example
+ * ```
+ * 5 |> ({"hi!" |> print} |> repeat)
+ * % hi!
+ * % hi!
+ * % hi!
+ * % hi!
+ * % hi!
+ * ```
  */
 export const repeat = (tank) => (count) => {
   for (let i = 0; i < count; i++) tank(i);

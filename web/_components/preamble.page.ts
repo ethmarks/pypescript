@@ -36,10 +36,7 @@ while (lines.length > 0) {
       state1 = "awaiting jsdoc";
     }
   } else if (state1 === "expecting const") {
-    if (
-      line.startsWith("export const ") &&
-      !line.startsWith("export const __")
-    ) {
+    if (line.startsWith("export const ")) {
       const chars = line.split("");
       let name = [];
       for (let i = "export const ".length; chars[i] !== " "; i++) {
@@ -94,6 +91,8 @@ function parseComment({ name, jsdoc }: Comment): Builtin {
     }
   }
 
+  if (name.startsWith("_") && !name.startsWith("__")) name = name.slice(1);
+
   return {
     name,
     description: fields["description"],
@@ -142,7 +141,9 @@ function printBuiltin(builtin: Builtin): string {
   `;
 }
 
-const builtins = comments.map(parseComment);
+const builtins = comments
+  .map(parseComment)
+  .filter(({ name }) => !name.startsWith("__"));
 
 const groups = Object.entries(
   Object.groupBy(builtins, (b) => b.category.trim().replaceAll("\n *", "")),
