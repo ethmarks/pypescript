@@ -46,7 +46,7 @@ euler21Example =
   $divisorSum <| {
     $isDivisor <| ((it |> (mod |> flip)) >> (0 |> eq))
     $divisors <| 1 |> (it |> range) |> ($isDivisor |> filter)
-    that <| $divisors |> (0 |> (add |> foldl))
+    that <| $divisors |> (add |> fold)
   }
 
   $isAmicable <| {
@@ -56,7 +56,7 @@ euler21Example =
 
   1 |> (10000 |> range)
   |> ($isAmicable |> filter)
-  |> (0 |> (add |> foldl))
+  |> (add |> fold)
   |> print
   """
 
@@ -64,7 +64,7 @@ euler21Example =
 euler15Example :: String
 euler15Example =
   """
-  $factorial <| {1 |> (it |> increment |> range) |> (1 |> (mul |> fold)) |> that}
+  $factorial <| {1 |> (it |> increment |> range) |> (mul |> fold) |> that}
 
   $choose <| {
     $k <| it
