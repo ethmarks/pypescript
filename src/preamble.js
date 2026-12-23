@@ -683,7 +683,7 @@ export const filter = (predicate) => (list) => list.filter(predicate);
  * successively passes each remaining element of the list into the tank and uses
  * the result as the next accumulator. A common use is summing a list.
  *
- * If you need explicit control over the initial value, use `foldl`, and if you
+ * If you need explicit control over the initial value, use `foldl`; and if you
  * need right-associativity, use `foldr`.
  *
  * Trivia: JavaScript calls this ["reduce"](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reduce)
@@ -842,6 +842,7 @@ export const range = (end) => (start) =>
  * |> reverse
  * |> print
  * % [4, 3, 2, 1, 0]
+ * ```
  */
 export const reverse = (list) => list.toReversed();
 
@@ -852,29 +853,123 @@ export const reverse = (list) => list.toReversed();
 /**
  * @type {(separator: string) => (str: string) => string[]}
  * @category String
+ * @description Splits a string by a specified separator.
+ * @example
+ * ```
+ * "abc hi 123 hi xyz"
+ * |> (" hi " |> split)
+ * |> print
+ * % ['abc', '123', 'xyz']
+ * ```
  */
 export const split = (separator) => (str) => str.split(separator);
 
 /**
+ * @type {(str: string) => string[]}
+ * @category String
+ * @description Splits a string into lines.
+ *
+ * Equivalent to `"\n" |> split`
+ * @example
+ * Yes I know this example is overly complicated and contrived
+ * ```
+ * $format
+ * <| JSON.parse
+ * >> (null |> (2 |> (JSON.stringify |> (3 |> curryr))))
+ *
+ * "{ \"hi\": [1,2,3,4] }"
+ * |> $format
+ * |> lines
+ * |> print
+ * % [
+ * % "{           ",
+ * % "  \"hi\": [ ",
+ * % "    1,      ",
+ * % "    2,      ",
+ * % "    3,      ",
+ * % "    4       ",
+ * % "  ]         ",
+ * % "}           "
+ * % ]
+ * ```
+ */
+export const lines = (str) => str.split("\n");
+
+/**
+ * @type {(str: string) => string[]}
+ * @category String
+ * @description Splits a string into words.
+ *
+ * Equivalent to `" " |> split`
+ * @example
+ * ```
+ * "abc 123 xyz"
+ * |> words
+ * |> print
+ * % ['abc', '123', 'xyz']
+ * ```
+ */
+export const words = (str) => str.split(" ");
+
+/**
+ * @type {(str: string) => string[]}
+ * @category String
+ * @description Splits a string into characters.
+ *
+ * Equivalent to `"" |> split`
+ * @example
+ * ```
+ * "abc 123 xyz"
+ * |> chars
+ * |> print
+ * % ['a', 'b', 'c', ' ', '1', '2', '3', ' ', 'x', 'y', 'z']
+ * ```
+ */
+export const chars = (str) => str.split("");
+
+/**
  * @type {(separator: string) => (list: string[]) => string}
  * @category String
+ * @description Joins a list of strings by a separator.
+ * @example
+ * ```
+ * 0 |> (10 |> range)
+ * |> (stringify |> map)
+ * |> (", " |> join)
+ * |> print
+ * % 0, 1, 2, 3, 4, 5, 6, 7, 8, 9
+ * ```
  */
 export const join = (separator) => (list) => list.join(separator);
 
 /**
  * @type {(str: string) => string}
  * @category String
+ * @description Removes leading and trailing whitespace and newlines.
  */
 export const trim = (str) => str.trim();
 
 /**
  * @type {(str: string) => string}
  * @category String
+ * @description Replaces every lowercase character with its uppercase version.
  */
 export const upper = (str) => str.toUpperCase();
 
 /**
+ * @type {(str: string) => string}
+ * @category String
+ * @description Replaces every lowercase character with its uppercase version.
+ */
+export const lower = (str) => str.toLowerCase();
+
+/**
  * @type {(val: any) => string}
  * @category String
+ * @description Converts a value to a string
+ *
+ * Uses JavaScript's [`String()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String)
+ * constructor, so it doesn't throw on `undefined` or any other objects that
+ * don't have a `.toString()` method.
  */
-export const stringify = (val) => val.toString();
+export const stringify = (val) => String(val);

@@ -67,6 +67,8 @@ readString :: String -> Either String (String, String)
 readString input = go [] input
   where
     go _ [] = Left "no closing quote found"
+    -- escape chars
+    go acc ('\\' : '"' : rest) = go ('"' : '\\' : acc) rest
     -- once closing quote is found, return the quote body and what's left
     go acc ('"' : rest) = Right (reverse acc, rest)
     -- normal
