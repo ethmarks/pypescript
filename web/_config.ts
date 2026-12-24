@@ -19,4 +19,12 @@ site.preprocess([".html"], (pages) => {
   }
 });
 
+site.process([".html"], (pages) => {
+  for (const page of pages) {
+    for (const h of page.document.querySelectorAll("h2,h3")) {
+      if (h.id.endsWith("-1")) h.id = h.id.slice(0, -2);
+    }
+  }
+});
+
 export default site;
