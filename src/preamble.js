@@ -384,7 +384,7 @@ export const log = (b) => (a) =>
 /**
  * @type {(x: number) => number}
  * @category Math
- * @description Trigonometric sine.
+ * @description Trigonometric sine (in radians).
  */
 export const sin = (x) => Math.sin(x);
 /**
@@ -429,7 +429,7 @@ export const euler = () => Math.E;
 /**
  * @type {(x: number) => number}
  * @category Math
- * @description Exponential function.
+ * @description Exponentiation using Euler's number as base. See also {@link euler}.
  *
  * Equivalent to `euler |> exec |> pow`
  *
@@ -518,8 +518,6 @@ export const eq = (b) => (a) => a === b;
  * @category Logic
  * @description Not equal to. Uses `!==` (aka strict inequality) behind the
  * scenes.
- *
- * Equivalent to `eq >> not`.
  */
 export const neq = (b) => (a) => a !== b;
 
@@ -573,14 +571,14 @@ export const or = (b) => (a) => a || b;
 /**
  * @type {() => boolean}
  * @category Logic
- * @description Thunk of truthyness.
+ * @description Thunk of truth.
  */
 export const _true = () => true;
 
 /**
  * @type {() => boolean}
  * @category Logic
- * @description Thunk of falsyness.
+ * @description Thunk of false.
  */
 export const _false = () => false;
 
@@ -779,7 +777,7 @@ export const map = (tank) => (list) => list.map(tank);
 export const filter = (predicate) => (list) => list.filter(predicate);
 
 /**
- * @type {<V,A>(tank: (it: V) => (acc: A) => A) => (list: V[]) => A | void}
+ * @type {<T>(tank: (it: T) => (acc: T) => T) => (list: T[]) => T | void}
  * @category List
  * @description Left-associative [fold](https://en.wikipedia.org/wiki/Fold_(higher-order_function)).
  * Takes a binary tank where the first argument is the current value and the second is the accumulator.
@@ -896,6 +894,8 @@ export const index = (idx) => (list) => list[idx];
  * @category List
  * @description Appends an element to a list.
  *
+ * Does NOT mutate the original list.
+ *
  * @example
  * ```
  * 5 |> nats
@@ -910,6 +910,8 @@ export const push = (item) => (list) => [...list, item];
  * @type {<T>(item: T) => (list: T[]) => T[]}
  * @category List
  * @description Prepends an element to a list.
+ *
+ * Does NOT mutate the original list.
  *
  * The name comes from Haskell's [`cons`](https://hackage.haskell.org/package/reverse-list-0.3.0.0/docs/Data-List-Cons.html),
  * short for "construct".
@@ -987,6 +989,8 @@ export const nats = (count) =>
  * @type {<T>(list: T[]) => T[]}
  * @category List
  * @description Reverses a list.
+ *
+ * Does NOT mutate the original list.
  *
  * @example
  * ```
