@@ -312,13 +312,28 @@ export const pow = (b) => (a) => a ** b;
 
 /**
  * @type {(b: number) => (a: number) => number}
+ * @category Math
  * @description Root of two numbers. Takes the degree `b` first and the
  * radicand `a` second, then performs `a ** (1/b)` (aka `ᵇ√a`, btw look at my
  * fancy unicode math).
  *
  * If the degree is exactly 2, it uses the native `Math.sqrt` function.
  * Otherwise, it uses exponentiation by a reciprocal power.
- * @category Math
+ *
+ * @example
+ * ```
+ * 16 |> (2 |> root) |> print
+ * % 4
+ *
+ * 2 |> (2 |> root) |> print
+ * % 1.4142135623730951
+ *
+ * 625 |> (4 |> root) |> print
+ * % 5
+ *
+ * 200 |> (1.7 |> root) |> print
+ * % 22.57080539346032
+ * ```
  */
 export const root = (b) => (a) => b === 2 ? Math.sqrt(a) : a ** (1 / b);
 
@@ -337,6 +352,25 @@ export const root = (b) => (a) => b === 2 ? Math.sqrt(a) : a ** (1 / b);
  * If the argument isn't one of those special cases, it uses the [change of base
  * formula](https://en.wikipedia.org/wiki/List_of_logarithmic_identities#Changing_the_base)
  * to express `log_b(a)` as `log(a) / log(b)`.
+ *
+ * @example
+ *
+ * ```
+ * 100000 |> (10 |> log) |> print
+ * % 5
+ *
+ * 128 |> (2 |> log) |> print
+ * % 7
+ *
+ * 42 |> (3 |> log) |> print
+ * % 3.40217350273288
+ *
+ * 500 |> ("nat" |> log) |> print
+ * % 6.214608098422191
+ *
+ * euler |> exec |> ("nat" |> log) |> print
+ * % 1
+ * ```
  */
 export const log = (b) => (a) =>
   b === "nat"
@@ -387,14 +421,51 @@ export const atan = (x) => Math.atan(x);
 /**
  * @type {() => number}
  * @category Math
- * @description [Euler's number](https://en.wikipedia.org/wiki/E_(mathematical_constant)).
+ * @description Thunk of [Euler's number](https://en.wikipedia.org/wiki/E_(mathematical_constant)).
+ * Approximately 2.718281828459045.
  */
 export const euler = () => Math.E;
 
 /**
+ * @type {(x: number) => number}
+ * @category Math
+ * @description Exponential function.
+ *
+ * Equivalent to `euler |> exec |> pow`
+ *
+ * @example
+ * Compound interest starting with $1000 at 4% interest over 20 years
+ * ```
+ * $start <| 1000
+ * $rate <| 0.04
+ * $years <| 20
+ *
+ * $years
+ * |> ($rate |> mul)
+ * |> exp
+ * |> ($start |> mul)
+ * |> print
+ * % 2225.540928492468
+ * ```
+ */
+export const exp = (x) => Math.exp(x);
+
+/**
  * @type {() => number}
  * @category Math
- * @description [Pi](https://en.wikipedia.org/wiki/Pi).
+ * @description Thunk of [Pi](https://en.wikipedia.org/wiki/Pi). Approximately 3.141592653589793.
+ *
+ * @example
+ * ```
+ * $sphereVol
+ * <| (3 |> pow)
+ * >> (pi |> exec |> mul)
+ * >> (4 |> mul)
+ * >> (3 |> div)
+ *
+ * 5 |> $sphereVol |> print
+ * % 523.5987755982989
+ * ```
  */
 export const pi = () => Math.PI;
 
@@ -824,6 +895,14 @@ export const index = (idx) => (list) => list[idx];
  * @type {<T>(item: T) => (list: T[]) => T[]}
  * @category List
  * @description Appends an element to a list.
+ *
+ * @example
+ * ```
+ * 5 |> nats
+ * |> (100 |> push)
+ * |> print
+ * % [1, 2, 3, 4, 5, 100]
+ * ```
  */
 export const push = (item) => (list) => [...list, item];
 
@@ -834,13 +913,34 @@ export const push = (item) => (list) => [...list, item];
  *
  * The name comes from Haskell's [`cons`](https://hackage.haskell.org/package/reverse-list-0.3.0.0/docs/Data-List-Cons.html),
  * short for "construct".
+ *
+ * @example
+ * ```
+ * 5 |> nats
+ * |> (100 |> cons)
+ * |> print
+ * % [100, 1, 2, 3, 4, 5]
+ * ```
  */
 export const cons = (item) => (list) => [item, ...list];
 
 /**
  * @type {(list: any[] | string) => number}
  * @category List
- * @description The length of a list.
+ * @description The length of a list or string.
+ * @example
+ * ```
+ * "this string is sixty-six characters long, self-description go brrr"
+ * |> length
+ * |> print
+ * % 66
+ *
+ * $mylist <| 5 |> (10 |> range) |> peek
+ * % [5, 6, 7, 8, 9]
+ *
+ * $mylist |> length |> print
+ * % 5
+ * ```
  */
 export const length = (list) => list.length;
 
