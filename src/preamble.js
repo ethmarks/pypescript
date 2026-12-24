@@ -192,10 +192,10 @@ export const curryr = (n) => (func) => {
  * ```
  * $nModTwelve <| 12 |> mod
  * $twelveModN <| 12 |> (mod |> flip)
- * 1 |> (12 |> range) |> ($nModTwelve |> map) |> print
- * % [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
- * 1 |> (12 |> range) |> ($twelveModN |> map) |> print
- * % [0, 0, 0, 0, 2, 0, 5, 4, 3, 2, 1]
+ * 12 |> nats |> ($nModTwelve |> map) |> print
+ * % [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 0]
+ * 12 |> nats |> ($twelveModN |> map) |> print
+ * % [0, 0, 0, 0, 2, 0, 5, 4, 3, 2, 1, 0]
  * ```
  */
 export const flip = (func) => {
@@ -250,6 +250,15 @@ export const ceil = (x) => Math.ceil(x);
 export const add = (b) => (a) => a + b;
 
 /**
+ * @type {(list: number[]) => number}
+ * @category Math
+ * @description Sums a list of numbers.
+ *
+ * Equivalent to `add |> fold`
+ */
+export const sum = (list) => list.reduce((acc, num) => acc + num, 0);
+
+/**
  * @type {(b: number) => (a: number) => number}
  * @description Subtracts two numbers. Takes the subtrahend `b` first and the
  * minuend `a` second, then performs `a - b`.
@@ -264,6 +273,15 @@ export const sub = (b) => (a) => a - b;
  * @category Math
  */
 export const mul = (b) => (a) => a * b;
+
+/**
+ * @type {(list: number[]) => number}
+ * @category Math
+ * @description Finds the product of a list of numbers.
+ *
+ * Equivalent to `mul |> fold`
+ */
+export const product = (list) => list.reduce((acc, num) => acc * num, 1);
 
 /**
  * @type {(b: number) => (a: number) => number}
@@ -413,12 +431,12 @@ export const not = (x) => !x;
  * 5 |> (4 |> eq) |> print
  * % false
  *
- * $arr <| 1 |> (5 |> range)
+ * $arr <| 5 |> nats
  * $arr |> ($arr |> eq) |> print
  * % true
  *
- * $arr1 <| 1 |> (5 |> range)
- * $arr2 <| 1 |> (5 |> range)
+ * $arr1 <| 5 |> nats
+ * $arr2 <| 5 |> nats
  * $arr1 |> ($arr2 |> eq) |> print
  * % false
  * ```
@@ -519,10 +537,11 @@ export const _false = () => false;
  * <| (3 |> mod) >> (0 |> eq)
  * |> (id |> (2 |> mul |> branchWith))
  *
- * 1 |> (20 |> range)
+ * 20
+ * |> nats
  * |> ($doubleEveryThirdNum |> map)
  * |> print
- * % [1, 2, 6, 4, 5, 12, 7, 8, 18, 10, 11, 24, 13, 14, 30, 16, 17, 36, 19]
+ * % [1, 2, 6, 4, 5, 12, 7, 8, 18, 10, 11, 24, 13, 14, 30, 16, 17, 36, 19, 20]
  * ```
  */
 export const id = (data) => data;
@@ -663,10 +682,11 @@ export const list = () => [];
  *
  * @example
  * ```
- * 1 |> (20 |> range)
+ * 20
+ * |> nats
  * |> ((2 |> mul) |> map)
  * |> print
- * % [2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38]
+ * % [2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40]
  * ```
  */
 export const map = (tank) => (list) => list.map(tank);
@@ -679,7 +699,8 @@ export const map = (tank) => (list) => list.map(tank);
  * @example
  * ```
  * $divisorOf12 <| (12 |> (mod |> flip)) >> (0 |> eq)
- * 1 |> (20 |> range)
+ * 20
+ * |> nats
  * |> ($divisorOf12 |> filter)
  * |> print
  * % [1, 2, 3, 4, 6, 12]
@@ -706,12 +727,13 @@ export const filter = (predicate) => (list) => list.filter(predicate);
  * better name, so that's the one that I chose.
  *
  * @example
- * Summing the numbers from 1 to 19
+ * Summing the numbers from 1 to 20
  * ```
- * 1 |> (20 |> range)
+ * 20
+ * |> nats
  * |> (add |> fold)
  * |> print
- * % 190
+ * % 210
  * ```
  */
 export const fold = (tank) => (list) => {
@@ -727,10 +749,11 @@ export const fold = (tank) => (list) => {
  * @example
  * First few digits of [Champernowne's constant](https://en.wikipedia.org/wiki/Champernowne_constant)
  * ```
- * 1 |> (20 |> range)
+ * 20
+ * |> nats
  * |> ("Champernowne's constant: 0." |> (stringify >> add |> foldl))
  * |> print
- * % Champernowne's constant: 0.12345678910111213141516171819
+ * % Champernowne's constant: 0.1234567891011121314151617181920
  * ```
  */
 export const foldl = (tank) => (initial) => (list) =>
@@ -769,13 +792,14 @@ export const foldr = (tank) => (initial) => (list) =>
  *
  * @example
  * ```
- * 0 |> (5 |> range)
+ * 5
+ * |> nats
  * |> (("num: " |> (add |> flip)) >> print |> each)
- * % num: 0
  * % num: 1
  * % num: 2
  * % num: 3
  * % num: 4
+ * % num: 5
  * ```
  */
 export const each = (tank) => (list) => list.forEach(tank);
@@ -787,7 +811,8 @@ export const each = (tank) => (list) => list.forEach(tank);
  * @example
  * The 2nd index (third ordinal) of the numbers divisible by 7.
  * ```
- * 1 |> (100 |> range)
+ * 100
+ * |> nats
  * |> ((7 |> mod) >> (0 |> eq) |> filter)
  * |> (2 |> index)
  * |> print
@@ -842,7 +867,22 @@ export const length = (list) => list.length;
  * ```
  */
 export const range = (end) => (start) =>
-  Array.from({ length: end - start }).map((_, idx) => idx + start);
+  Array.from({ length: end - start }, (_, idx) => idx + start);
+
+/**
+ * @type {(count: number) => number[]}
+ * @category List
+ * @description Generates a list of natural numbers from 1 up to the specified
+ * count.
+ *
+ * @example
+ * ```
+ * 5 |> nats |> print
+ * % [1, 2, 3, 4, 5]
+ * ```
+ */
+export const nats = (count) =>
+  Array.from({ length: count }, (_, idx) => idx + 1);
 
 /**
  * @type {<T>(list: T[]) => T[]}
@@ -851,10 +891,11 @@ export const range = (end) => (start) =>
  *
  * @example
  * ```
- * 0 |> (5 |> range)
+ * 5
+ * |> nats
  * |> reverse
  * |> print
- * % [4, 3, 2, 1, 0]
+ * % [5, 4, 3, 2, 1]
  * ```
  */
 export const reverse = (list) => list.toReversed();
@@ -946,11 +987,12 @@ export const chars = (str) => str.split("");
  * @description Joins a list of strings by a separator.
  * @example
  * ```
- * 0 |> (10 |> range)
+ * 10
+ * |> nats
  * |> (stringify |> map)
  * |> (", " |> join)
  * |> print
- * % 0, 1, 2, 3, 4, 5, 6, 7, 8, 9
+ * % 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
  * ```
  */
 export const join = (separator) => (list) => list.join(separator);
