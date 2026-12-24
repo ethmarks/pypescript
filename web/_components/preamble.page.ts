@@ -72,7 +72,9 @@ function printGroup([groupname, bs]: [string, Builtin[]]): string {
 
 function printBuiltin(builtin: Builtin): string {
   let desc = builtin.description ?? "no description yet, sorry!";
-  desc = desc.replaceAll("\n *", "\n");
+  desc = desc
+    .replaceAll("\n *", "\n")
+    .replaceAll(/{@link (\w+)}/g, "[`$1`](#$1)");
 
   let type = builtin.type ?? "";
   if (type) {
@@ -85,10 +87,22 @@ function printBuiltin(builtin: Builtin): string {
     type = "\`\`\`\n" + type + "\n\`\`\`";
   }
 
+  let alias = builtin.alias ?? "";
+  if (alias) {
+    alias = alias
+      .trim()
+      .replaceAll("\n *", "")
+      .replaceAll(/{@link (\w+)}/g, "[`$1`](#$1)");
+    alias = "Alias: " + alias;
+  }
+
   let example = builtin.example ?? "";
   if (example) {
     if (example.startsWith("* ")) example = example.slice(2);
-    example = example.replaceAll("\n * ", "\n").replaceAll("\n *\n", "\n\n");
+    example = example
+      .replaceAll("\n * ", "\n")
+      .replaceAll("\n *\n", "\n\n")
+      .replaceAll(/{@link (\w+)}/g, "[`$1`](#$1)");
 
     if (example.includes("```")) example = "\n" + example;
     example = "Example: " + example;
@@ -98,6 +112,8 @@ function printBuiltin(builtin: Builtin): string {
   ### ${builtin.name}
 
   ${type}
+
+  ${alias}
 
   ${desc}
 

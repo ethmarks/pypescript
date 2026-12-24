@@ -73,7 +73,7 @@ export const store = (frame) => (key) => (value) => {
  *
  * There's not really a reason to use `read` explicitly unless you're using
  * dynamically-named stores; in almost all cases, it's better to pype out of a
- * valve. I mainly included it for symmetry with `store`, which _does_ have
+ * valve. I mainly included it for symmetry with {@link store}, which _does_ have
  * uses.
  *
  * @example `"num" |> read |> print` reads the value of `$num` and prints it,
@@ -116,7 +116,7 @@ export const print = (data) => console.log(data);
 /**
  * @type {<T>(data: T) => T}
  * @category Core
- * @description Exactly the same as `print`, but it returns the original value,
+ * @description Exactly the same as {@link print}, but it returns the original value,
  * so you can put it in the middle of a pypeline.
  */
 export const peek = (data) => {
@@ -138,13 +138,13 @@ export const peek = (data) => {
  * Note that by default, curryl preserves the argument order of the function,
  * which means that the first argument is the base and the second argument is
  * the exponent, which is the opposite of the data-last approach of most of
- * Pypescript builtins. If you want to make it data-last, you can use `curryr`
- * (curry right).
+ * Pypescript builtins. If you want to make it data-last, you can use
+ * {@link curryr} (curry right).
  *
  * Also note that the type signature is just an approximation, because these
  * kinds of functions are really tricky.
  *
- * @alias curry
+ * @alias {@link curry}
  *
  * @example
  * ```
@@ -162,16 +162,15 @@ export const curryl = (n) => (func) => {
 
 /**
  * @description Alias of curryl
- * @category Core
  */
-export const curry = curryl;
+const curry = curryl;
 
 /**
  * @type {(n: number) => (func: (...args: any[]) => any) => (a: any) => any}
  * @category Core
  *
  * @description Transforms a variadic function into a curried tank.
- * See curryl for a more detailed explanation.
+ * See {@link curryl} for a more detailed explanation.
  */
 export const curryr = (n) => (func) => {
   return function curried(...args) {
@@ -527,7 +526,7 @@ export const _false = () => false;
  * Equivalent to `{it |> that}`.
  *
  * Useful for higher-order tanks which take tanks as arguments, such as
- * `branchWith`. Otherwise it's pretty much useless.
+ * {@link branchWith}. Otherwise it's pretty much useless.
  *
  * @example
  * In this tank, unless the input satisfies `(3 |> mod) >> (0 |> eq)` (i.e.
@@ -553,9 +552,9 @@ export const id = (data) => data;
  * a tank which doesn't reference its `it` and just returns the original value.
  *
  * Useful for higher-order tanks which take tanks as arguments, such as
- * `branchWith`.
+ * {@link branchWith}.
  *
- * If you pair `thunk` with `exec` in a pypeline, they cancel out:
+ * If you pair `thunk` with {@link exec} in a pypeline, they cancel out:
  * `5 |> thunk |> exec |> print`.
  */
 export const thunk = (data) => (it) => data;
@@ -568,7 +567,7 @@ export const thunk = (data) => (it) => data;
  * (`boolean`). If the condition is false, it returns the value of onFalse, and
  * if the condition is true, it returns the value of onTrue.
  *
- * Special case of `branch` where `onTrue` and `onFalse` are both thunks.
+ * Special case of {@link branch} where `onTrue` and `onFalse` are both thunks.
  *
  * @example
  * ```
@@ -717,8 +716,8 @@ export const filter = (predicate) => (list) => list.filter(predicate);
  * successively passes each remaining element of the list into the tank and uses
  * the result as the next accumulator. A common use is summing a list.
  *
- * If you need explicit control over the initial value, use `foldl`; and if you
- * need right-associativity, use `foldr`.
+ * If you need explicit control over the initial value, use {@link foldl}; and if you
+ * need right-associativity, use {@link foldr}.
  *
  * Trivia: JavaScript calls this ["reduce"](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reduce)
  * because it reduces a list into a single value, but Haskell calls it
@@ -764,11 +763,11 @@ export const foldl = (tank) => (initial) => (list) =>
  * @category List
  * @description Right-associative fold.
  *
- * `foldl` is more natural and the one that you probably want to use most of the
+ * {@link foldl} is more natural and the one that you probably want to use most of the
  * time, but there are definitely cases where foldr is useful.
  *
  * @example
- * The difference between `foldl` and `foldr`
+ * The difference between {@link foldl} and {@link foldr}
  * ```
  * "abc" |> ("" |> split)
  * |> ("" |> (add |> foldl))
@@ -853,7 +852,7 @@ export const length = (list) => list.length;
  * Includes the start but NOT the end.
  *
  * If the start is greater than the end, it returns an empty list. If you need a
- * descending list, try generating it ascending and then pyping into `reverse`.
+ * descending list, try generating it ascending and then pyping into {@link reverse}.
  *
  * @example
  * ```
