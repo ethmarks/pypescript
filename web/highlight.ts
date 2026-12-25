@@ -69,30 +69,43 @@ const hljsMap: Record<(typeof capturenames)[number], string> = {
   "punctuation.bracket": "hljs-punctuation",
   function: "hljs-title",
 
-  // these don't really make sense, but I want the types to be colorful
+  // these don't really make sense semantically, but I want the type highlights
+  // to be blue and colorful, and the semantic classes are brown and dull
   type: "hljs-title",
   "type.builtin": "hljs-keyword",
   "variable.parameter": "hljs-literal",
 };
 
-function highlightCode(code: string, parser: Parser, query: Query): string {
-  const tree = parser.parse(code);
-  if (!tree) throw new Error(`error when parsing :( ${code}`);
+function highlightCode(
+  code: string,
+  parser: Parser,
+  query: Query,
+
+  /** to make the types be parsed as types rather than standalone typescript */
+  wrap: boolean,
+): string {
+  const tree = parser.parse(wrap ? "type _ = " + code : code);
+  const offset = wrap ? "type _ = ".length : 0;
 
   let html = "";
   let idx = 0;
 
   for (const { name, node } of query.captures(tree.rootNode)) {
+    if (node.startIndex < offset) continue;
+
+    const start = node.startIndex - offset;
+    const end = node.endIndex - offset;
+
     if (!capturenames.includes(name as any)) {
       console.warn(
-        `${name} is not a recognized capture name, u probably need to update the list`,
+        `${name} is not a recognized capture name; u probably need to update the list`,
       );
     }
     const classname = hljsMap[name] ?? "unknown";
     html +=
-      code.slice(idx, node.startIndex) +
-      `<span class="${classname}">${code.slice(node.startIndex, node.endIndex)}</span>`;
-    idx = node.endIndex;
+      code.slice(idx, start) +
+      `<span class="${classname}">${code.slice(start, end)}</span>`;
+    idx = end;
   }
 
   tree.delete();
@@ -107,7 +120,12 @@ export default () => (site: Lume.Site) => {
         for (const el of page.document.querySelectorAll(
           `pre code.language-${prefix}`,
         ) ?? []) {
-          el.innerHTML = highlightCode(el.textContent ?? "", parser, query);
+          el.innerHTML = highlightCode(
+            el.textContent ?? "",
+            parser,
+            query,
+            prefix == "ts",
+          );
 
           // when I override innerHTML, it destroys the copy button that
           // simple-wiki injects, but i kinda like that copy button, so I'm
