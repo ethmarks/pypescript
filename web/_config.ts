@@ -2,6 +2,7 @@ import lume from "@lumeland/lume";
 import theme from "@lumeland/theme-simple-wiki";
 import inline from "@lumeland/plugin-inline";
 import gitInfo from "@lumeland/plugin-git-info";
+import highlight from "./highlight.ts";
 
 const site = lume({
   location: new URL("https://pypescript.ethmarks.com/"),
@@ -10,6 +11,8 @@ const site = lume({
 site.use(theme());
 site.use(inline());
 site.use(gitInfo());
+site.use(highlight());
+
 site.add("assets");
 
 site.preprocess([".html"], (pages) => {

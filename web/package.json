@@ -12,6 +12,7 @@
     "@lumeland/plugin-inline": "^1.0.0",
     "@lumeland/theme-simple-wiki": "^1.0.4",
     "@types/node": "^26.6.12",
-    "documentation": "^14.0.3"
+    "tree-sitter-pypescript": "github:ethmarks/tree-sitter-pypescript#7e01dea",
+    "web-tree-sitter": "^0.27.3"
   }
 }

@@ -1,4 +1,5 @@
 allowBuilds:
   esbuild: true
+  tree-sitter-pypescript@https://codeload.github.com/ethmarks/tree-sitter-pypescript/tar.gz/7e01dead61210ee213571b9e25797df2118c58a1: true
 packages:
   - "."
