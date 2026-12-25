@@ -76,6 +76,5 @@ readString input = go [] input
 
 isIdentChar :: Char -> Bool
 isIdentChar '_' = True
-isIdentChar '-' = True
 isIdentChar '.' = True
 isIdentChar c = isAlphaNum c
