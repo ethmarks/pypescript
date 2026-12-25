@@ -96,7 +96,7 @@ export const read = (frame) => (key) => {
  * whose only argument is the tank (`(it: any) => any`) to execute.
 
  * @example
- * ```
+ * ```pype
  * {5 |> that} |> exec |> print
  * % 5
  * ```
@@ -147,7 +147,7 @@ export const peek = (data) => {
  * @alias {@link curry}
  *
  * @example
- * ```
+ * ```pype
  * $customPow <| Math.pow |> (2 |> curryl)
  * 2 |> (5 |> $customPow) |> print
  * % 25
@@ -188,7 +188,7 @@ export const curryr = (n) => (func) => {
  * in a joint or pypeline).
  *
  * @example
- * ```
+ * ```pype
  * $nModTwelve <| 12 |> mod
  * $twelveModN <| 12 |> (mod |> flip)
  * 12 |> nats |> ($nModTwelve |> map) |> print
@@ -321,7 +321,7 @@ export const pow = (b) => (a) => a ** b;
  * Otherwise, it uses exponentiation by a reciprocal power.
  *
  * @example
- * ```
+ * ```pype
  * 16 |> (2 |> root) |> print
  * % 4
  *
@@ -355,7 +355,7 @@ export const root = (b) => (a) => b === 2 ? Math.sqrt(a) : a ** (1 / b);
  *
  * @example
  *
- * ```
+ * ```pype
  * 100000 |> (10 |> log) |> print
  * % 5
  *
@@ -435,7 +435,7 @@ export const euler = () => Math.E;
  *
  * @example
  * Compound interest starting with $1000 at 4% interest over 20 years
- * ```
+ * ```pype
  * $start <| 1000
  * $rate <| 0.04
  * $years <| 20
@@ -456,7 +456,7 @@ export const exp = (x) => Math.exp(x);
  * @description Thunk of [Pi](https://en.wikipedia.org/wiki/Pi). Approximately 3.141592653589793.
  *
  * @example
- * ```
+ * ```pype
  * $sphereVol
  * <| (3 |> pow)
  * >> (pi |> exec |> mul)
@@ -494,7 +494,7 @@ export const not = (x) => !x;
  * behind the scenes.
  *
  * @example
- * ```
+ * ```pype
  * 5 |> (5 |> eq) |> print
  * % true
  *
@@ -600,7 +600,7 @@ export const _false = () => false;
  * @example
  * In this tank, unless the input satisfies `(3 |> mod) >> (0 |> eq)` (i.e.
  * it's divisible by 3), the tank returns it unchanged using `id`.
- * ```
+ * ```pype
  * $doubleEveryThirdNum
  * <| (3 |> mod) >> (0 |> eq)
  * |> (id |> (2 |> mul |> branchWith))
@@ -639,7 +639,7 @@ export const thunk = (data) => (it) => data;
  * Special case of {@link branch} where `onTrue` and `onFalse` are both thunks.
  *
  * @example
- * ```
+ * ```pype
  * $fn <| "nope" |> ("yes!" |> cond)
  *
  * true |> exec |> $fn |> print
@@ -666,7 +666,7 @@ export const branch = (onTrue) => (onFalse) => (bool) =>
  * value into the chosen tank and returns the result.
  *
  * @example
- * ```
+ * ```pype
  * $printWin <| ("you won! score is: " |> (add |> flip)) >> print >> true
  * $printLose <| ("you lost :( score is: " |> (add |> flip)) >> print >> false
  * $check <| 30 |> gte
@@ -692,7 +692,7 @@ export const branchWith = (onTrue) => (onFalse) => (predicate) => (val) =>
  * Only useful for side effects, since it doesn't return anything.
  *
  * @example
- * ```
+ * ```pype
  * $counter <| 0
  * $check <| { $counter |> increment |> $counter } |> when
  *
@@ -718,7 +718,7 @@ export const when = (tank) => (bool) => {
  * Only really useful for side effects, since it doesn't return anything.
  *
  * @example
- * ```
+ * ```pype
  * 5 |> (print |> repeat)
  * % 0
  * % 1
@@ -749,7 +749,7 @@ export const list = () => [];
  * list of the results.
  *
  * @example
- * ```
+ * ```pype
  * 20
  * |> nats
  * |> ((2 |> mul) |> map)
@@ -765,7 +765,7 @@ export const map = (tank) => (list) => list.map(tank);
  * @description Filters a list down to only the elements that pass the predicate.
  *
  * @example
- * ```
+ * ```pype
  * $divisorOf12 <| (12 |> (mod |> flip)) >> (0 |> eq)
  * 20
  * |> nats
@@ -796,7 +796,7 @@ export const filter = (predicate) => (list) => list.filter(predicate);
  *
  * @example
  * Summing the numbers from 1 to 20
- * ```
+ * ```pype
  * 20
  * |> nats
  * |> (add |> fold)
@@ -816,7 +816,7 @@ export const fold = (tank) => (list) => {
  *
  * @example
  * First few digits of [Champernowne's constant](https://en.wikipedia.org/wiki/Champernowne_constant)
- * ```
+ * ```pype
  * 20
  * |> nats
  * |> ("Champernowne's constant: 0." |> (stringify >> add |> foldl))
@@ -837,7 +837,7 @@ export const foldl = (tank) => (initial) => (list) =>
  *
  * @example
  * The difference between {@link foldl} and {@link foldr}
- * ```
+ * ```pype
  * "abc" |> ("" |> split)
  * |> ("" |> (add |> foldl))
  * |> print
@@ -859,7 +859,7 @@ export const foldr = (tank) => (initial) => (list) =>
  * effects, since it doesn't return anything.
  *
  * @example
- * ```
+ * ```pype
  * 5
  * |> nats
  * |> (("num: " |> (add |> flip)) >> print |> each)
@@ -878,7 +878,7 @@ export const each = (tank) => (list) => list.forEach(tank);
  * @description Gets the element of a list at the specified index. 0-indexed.
  * @example
  * The 2nd index (third ordinal) of the numbers divisible by 7.
- * ```
+ * ```pype
  * 100
  * |> nats
  * |> ((7 |> mod) >> (0 |> eq) |> filter)
@@ -897,7 +897,7 @@ export const index = (idx) => (list) => list[idx];
  * Does NOT mutate the original list.
  *
  * @example
- * ```
+ * ```pype
  * 5 |> nats
  * |> (100 |> push)
  * |> print
@@ -917,7 +917,7 @@ export const push = (item) => (list) => [...list, item];
  * short for "construct".
  *
  * @example
- * ```
+ * ```pype
  * 5 |> nats
  * |> (100 |> cons)
  * |> print
@@ -931,7 +931,7 @@ export const cons = (item) => (list) => [item, ...list];
  * @category List
  * @description The length of a list or string.
  * @example
- * ```
+ * ```pype
  * "this string is sixty-six characters long, self-description go brrr"
  * |> length
  * |> print
@@ -957,7 +957,7 @@ export const length = (list) => list.length;
  * descending list, try generating it ascending and then pyping into {@link reverse}.
  *
  * @example
- * ```
+ * ```pype
  * 0 |> (5 |> range)
  * |> print
  * % [0, 1, 2, 3, 4]
@@ -977,7 +977,7 @@ export const range = (end) => (start) =>
  * count.
  *
  * @example
- * ```
+ * ```pype
  * 5 |> nats |> print
  * % [1, 2, 3, 4, 5]
  * ```
@@ -993,7 +993,7 @@ export const nats = (count) =>
  * Does NOT mutate the original list.
  *
  * @example
- * ```
+ * ```pype
  * 5
  * |> nats
  * |> reverse
@@ -1012,7 +1012,7 @@ export const reverse = (list) => list.toReversed();
  * @category String
  * @description Splits a string by a specified separator.
  * @example
- * ```
+ * ```pype
  * "abc hi 123 hi xyz"
  * |> (" hi " |> split)
  * |> print
@@ -1029,7 +1029,7 @@ export const split = (separator) => (str) => str.split(separator);
  * Equivalent to `"\n" |> split`
  * @example
  * Yes I know this example is overly complicated and contrived
- * ```
+ * ```pype
  * $format
  * <| JSON.parse
  * >> (null |> (2 |> (JSON.stringify |> (3 |> curryr))))
@@ -1059,7 +1059,7 @@ export const lines = (str) => str.split("\n");
  *
  * Equivalent to `" " |> split`
  * @example
- * ```
+ * ```pype
  * "abc 123 xyz"
  * |> words
  * |> print
@@ -1075,7 +1075,7 @@ export const words = (str) => str.split(" ");
  *
  * Equivalent to `"" |> split`
  * @example
- * ```
+ * ```pype
  * "abc 123 xyz"
  * |> chars
  * |> print
@@ -1089,7 +1089,7 @@ export const chars = (str) => str.split("");
  * @category String
  * @description Joins a list of strings by a separator.
  * @example
- * ```
+ * ```pype
  * 10
  * |> nats
  * |> (stringify |> map)
