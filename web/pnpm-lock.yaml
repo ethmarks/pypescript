@@ -24,8 +24,8 @@ importers:
         specifier: ^26.6.12
         version: 26.6.12
       tree-sitter-pypescript:
-        specifier: github:ethmarks/tree-sitter-pypescript#7e01dea
-        version: https://codeload.github.com/ethmarks/tree-sitter-pypescript/tar.gz/7e01dead61210ee213571b9e25797df2118c58a1
+        specifier: github:ethmarks/tree-sitter-pypescript#6b29b16
+        version: https://codeload.github.com/ethmarks/tree-sitter-pypescript/tar.gz/6b29b16452669ff42b061717d39043e05123809a
       tree-sitter-typescript:
         specifier: ^0.23.2
         version: 0.23.2
@@ -898,8 +898,8 @@ packages:
       tree-sitter:
         optional: true
 
-  tree-sitter-pypescript@https://codeload.github.com/ethmarks/tree-sitter-pypescript/tar.gz/7e01dead61210ee213571b9e25797df2118c58a1:
-    resolution: {gitHosted: true, integrity: sha512-F1jEe93B9sT9Gck3rbGd4S6IR+SIxyRhz46QXMJO0qXoRloJwse0lotY2W16Uj6xoA8Dj8QPL0e30xdCGZmSSQ==, tarball: https://codeload.github.com/ethmarks/tree-sitter-pypescript/tar.gz/7e01dead61210ee213571b9e25797df2118c58a1}
+  tree-sitter-pypescript@https://codeload.github.com/ethmarks/tree-sitter-pypescript/tar.gz/6b29b16452669ff42b061717d39043e05123809a:
+    resolution: {gitHosted: true, integrity: sha512-1kSJhY2OlTSYeJYrI12pktd1VqRvqSbMBSH6SNjuw6Nyf6RjQyYMJqLQGFkXck9q+Hxpq2xn3zBHWkHMMn855Q==, tarball: https://codeload.github.com/ethmarks/tree-sitter-pypescript/tar.gz/6b29b16452669ff42b061717d39043e05123809a}
     version: 0.1.0
     peerDependencies:
       tree-sitter: ^0.25.0
@@ -1676,7 +1676,7 @@ snapshots:
       node-addon-api: 8.9.2
       node-gyp-build: 4.8.4
 
-  tree-sitter-pypescript@https://codeload.github.com/ethmarks/tree-sitter-pypescript/tar.gz/7e01dead61210ee213571b9e25797df2118c58a1:
+  tree-sitter-pypescript@https://codeload.github.com/ethmarks/tree-sitter-pypescript/tar.gz/6b29b16452669ff42b061717d39043e05123809a:
     dependencies:
       node-addon-api: 8.9.2
       node-gyp-build: 4.8.4

@@ -4,36 +4,40 @@ import { readFile } from "node:fs/promises";
 
 await Parser.init();
 
-const pypescriptWasm = await readFile(
-  fileURLToPath(import.meta.resolve("tree-sitter-pypescript/wasm")),
-);
-const pypescriptHighlights = await readFile(
-  fileURLToPath(
-    import.meta.resolve("tree-sitter-pypescript/queries/highlights.scm"),
-  ),
-  "utf8",
-);
-const typescriptWasm = await readFile(
-  fileURLToPath(
-    import.meta.resolve("tree-sitter-typescript/tree-sitter-typescript.wasm"),
-  ),
-);
-const typescriptHighlights = await readFile(
-  fileURLToPath(
-    import.meta.resolve("tree-sitter-typescript/queries/highlights.scm"),
-  ),
-  "utf8",
-);
+type Highlighter = {
+  prefix: string;
+  parser: Parser;
+  query: Query;
+};
 
-const pypescriptLang = await Language.load(pypescriptWasm);
-const pypescriptParser = new Parser();
-pypescriptParser.setLanguage(pypescriptLang);
-const pypescriptQuery = new Query(pypescriptLang, pypescriptHighlights);
+async function makeHighlighter(
+  id: string,
+  prefix: string,
+): Promise<Highlighter> {
+  const wasmPath = fileURLToPath(
+    import.meta.resolve(`tree-sitter-${id}/tree-sitter-${id}.wasm`),
+  );
+  const queryPath = fileURLToPath(
+    import.meta.resolve(`tree-sitter-${id}/queries/highlights.scm`),
+  );
 
-const typescriptLang = await Language.load(typescriptWasm);
-const typescriptParser = new Parser();
-typescriptParser.setLanguage(typescriptLang);
-const typescriptQuery = new Query(typescriptLang, typescriptHighlights);
+  const wasm = await readFile(wasmPath);
+  const lang = await Language.load(wasm);
+  const parser = new Parser();
+  parser.setLanguage(lang);
+
+  const highlights = await readFile(queryPath, "utf8");
+  const query = new Query(lang, highlights);
+
+  return { prefix, parser, query };
+}
+
+const highlighters = await Promise.all(
+  [
+    ["pypescript", "pype"],
+    ["typescript", "ts"],
+  ].map(([id, prefix]) => makeHighlighter(id, prefix)),
+);
 
 // definitely not a comprehensive list but ill add to it if necessary
 const capturenames = [
@@ -97,25 +101,14 @@ function highlightCode(code: string, parser: Parser, query: Query): string {
 
 export default () => (site: Lume.Site) => {
   site.process([".html"], (pages) => {
+    // yummy triple-nested for loops
     for (const page of pages) {
-      for (const el of page.document?.querySelectorAll(
-        "pre code.language-pype",
-      ) ?? []) {
-        el.innerHTML = highlightCode(
-          el.textContent ?? "",
-          pypescriptParser,
-          pypescriptQuery,
-        );
-      }
-
-      for (const el of page.document?.querySelectorAll(
-        "pre code.language-ts",
-      ) ?? []) {
-        el.innerHTML = highlightCode(
-          el.textContent ?? "",
-          typescriptParser,
-          typescriptQuery,
-        );
+      for (const { prefix, parser, query } of highlighters) {
+        for (const el of page.document?.querySelectorAll(
+          `pre code.language-${prefix}`,
+        ) ?? []) {
+          el.innerHTML = highlightCode(el.textContent ?? "", parser, query);
+        }
       }
     }
   });
