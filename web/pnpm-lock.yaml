@@ -26,6 +26,9 @@ importers:
       tree-sitter-pypescript:
         specifier: github:ethmarks/tree-sitter-pypescript#7e01dea
         version: https://codeload.github.com/ethmarks/tree-sitter-pypescript/tar.gz/7e01dead61210ee213571b9e25797df2118c58a1
+      tree-sitter-typescript:
+        specifier: ^0.23.2
+        version: 0.23.2
       web-tree-sitter:
         specifier: ^0.27.3
         version: 0.27.3
@@ -887,11 +890,27 @@ packages:
   temporal-utils@1.0.5:
     resolution: {integrity: sha512-8gRTzLbYDO3e4riWZ+wbKQ70Q8A5j8EI7fpSPgni151f/dDg26mPwfin1d/xk0TssDGuPE3hNfUwWsZf9DZi3A==}
 
+  tree-sitter-javascript@0.23.1:
+    resolution: {integrity: sha512-/bnhbrTD9frUYHQTiYnPcxyHORIw157ERBa6dqzaKxvR/x3PC4Yzd+D1pZIMS6zNg2v3a8BZ0oK7jHqsQo9fWA==}
+    peerDependencies:
+      tree-sitter: ^0.21.1
+    peerDependenciesMeta:
+      tree-sitter:
+        optional: true
+
   tree-sitter-pypescript@https://codeload.github.com/ethmarks/tree-sitter-pypescript/tar.gz/7e01dead61210ee213571b9e25797df2118c58a1:
     resolution: {gitHosted: true, integrity: sha512-F1jEe93B9sT9Gck3rbGd4S6IR+SIxyRhz46QXMJO0qXoRloJwse0lotY2W16Uj6xoA8Dj8QPL0e30xdCGZmSSQ==, tarball: https://codeload.github.com/ethmarks/tree-sitter-pypescript/tar.gz/7e01dead61210ee213571b9e25797df2118c58a1}
     version: 0.1.0
     peerDependencies:
       tree-sitter: ^0.25.0
+    peerDependenciesMeta:
+      tree-sitter:
+        optional: true
+
+  tree-sitter-typescript@0.23.2:
+    resolution: {integrity: sha512-e04JUUKxTT53/x3Uq1zIL45DoYKVfHH4CZqwgZhPg5qYROl5nQjV+85ruFzFGZxu+QeFVbRTPDRnqL9UbU4VeA==}
+    peerDependencies:
+      tree-sitter: ^0.21.0
     peerDependenciesMeta:
       tree-sitter:
         optional: true
@@ -1652,10 +1671,21 @@ snapshots:
 
   temporal-utils@1.0.5: {}
 
+  tree-sitter-javascript@0.23.1:
+    dependencies:
+      node-addon-api: 8.9.2
+      node-gyp-build: 4.8.4
+
   tree-sitter-pypescript@https://codeload.github.com/ethmarks/tree-sitter-pypescript/tar.gz/7e01dead61210ee213571b9e25797df2118c58a1:
     dependencies:
       node-addon-api: 8.9.2
       node-gyp-build: 4.8.4
+
+  tree-sitter-typescript@0.23.2:
+    dependencies:
+      node-addon-api: 8.9.2
+      node-gyp-build: 4.8.4
+      tree-sitter-javascript: 0.23.1
 
   tslib@2.9.1:
     optional: true

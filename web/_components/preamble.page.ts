@@ -84,7 +84,7 @@ function printBuiltin(builtin: Builtin): string {
       .replaceAll("(frame: Frame) => ", "");
     if (type.startsWith("{")) type = type.slice(1);
     if (type.endsWith("}")) type = type.slice(0, -1);
-    type = "\`\`\`\n" + type + "\n\`\`\`";
+    type = "\`\`\`ts\n" + type + "\n\`\`\`";
   }
 
   let alias = builtin.alias ?? "";
