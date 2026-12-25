@@ -17,6 +17,14 @@ code {
     font-variant-ligatures: normal;
 }
 
+footer {
+    align-items: center;
+}
+
+footer p {
+    margin: 0;
+}
+
 footer a {
     color: color-mix(in hsl, var(--color-background), var(--color-dim) 50%);
     transition: color 0.2s ease;
@@ -24,4 +32,8 @@ footer a {
 
 footer:hover a {
     color: color-mix(in hsl, var(--color-background), var(--color-dim) 90%);
+}
+
+footer svg {
+    padding-bottom: 0 !important;
 }

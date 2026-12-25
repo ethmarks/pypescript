@@ -24,3 +24,15 @@
 h1 {
     display: none;
 }
+
+#title + blockquote {
+    font-size: 1.3em;
+    font-weight: 500;
+    max-width: 70%;
+
+    /* resetting the default blockquote styles */
+    margin: 0;
+    padding: 0;
+    background: none;
+    border-left: none;
+}
