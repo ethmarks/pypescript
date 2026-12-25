@@ -104,10 +104,19 @@ export default () => (site: Lume.Site) => {
     // yummy triple-nested for loops
     for (const page of pages) {
       for (const { prefix, parser, query } of highlighters) {
-        for (const el of page.document?.querySelectorAll(
+        for (const el of page.document.querySelectorAll(
           `pre code.language-${prefix}`,
         ) ?? []) {
           el.innerHTML = highlightCode(el.textContent ?? "", parser, query);
+
+          // when I override innerHTML, it destroys the copy button that
+          // simple-wiki injects, but i kinda like that copy button, so I'm
+          // redoing the steps here:
+          // https://github.com/lumeland/theme-simple-wiki/blob/90c26773e0391eece0a8439d920f7cbca906b67b/mod.ts#L89-L91
+          const pre = el.parentElement;
+          pre?.classList.add("has-copy");
+          const copyButton = page.document.createElement("copy-code-button");
+          el.appendChild(copyButton);
         }
       }
     }
