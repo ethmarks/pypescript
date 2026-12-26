@@ -11,8 +11,7 @@ hide_menu: false
   <span id="title-script">Script</span>
 </div>
 
-> PypeScript is a silly little concatenative language that transpiles to
-> JavaScript
+> PypeScript is a silly little pipeline language that transpiles to JavaScript
 
 I made PypeScript because I'm not patient enough to wait on the
 [JavaScript pipe operator proposal](https://github.com/tc39/proposal-pipeline-operator),
