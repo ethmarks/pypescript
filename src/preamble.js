@@ -558,25 +558,6 @@ export const and = (b) => (a) => a && b;
  */
 export const or = (b) => (a) => a || b;
 
-// the reason _true and _false are prefixed with a single underscore is that
-// javascript doesn't allow me to name things "true" or "false". I've accounted
-// for this with special emitter rules that adds an underscore prefix if the
-// ident is "true" and "false".
-
-/**
- * @type {() => boolean}
- * @category Logic
- * @description Thunk of truth.
- */
-export const _true = () => true;
-
-/**
- * @type {() => boolean}
- * @category Logic
- * @description Thunk of false.
- */
-export const _false = () => false;
-
 //
 // CONTROL FLOW STUFF
 //
@@ -637,9 +618,9 @@ export const thunk = (data) => (it) => data;
  * ```pype
  * $fn <| "nope" |> ("yes!" |> cond)
  *
- * true |> exec |> $fn |> print
+ * true |> $fn |> print
  * % yes!
- * false |> exec |> $fn |> print
+ * false |> $fn |> print
  * % nope
  * ```
  */
@@ -662,8 +643,8 @@ export const branch = (onTrue) => (onFalse) => (bool) =>
  *
  * @example
  * ```pype
- * $printWin <| ("you won! score is: " |> (add |> flip)) >> print >> true
- * $printLose <| ("you lost :( score is: " |> (add |> flip)) >> print >> false
+ * $printWin <| ("you won! score is: " |> (add |> flip)) >> print >> (true |> thunk)
+ * $printLose <| ("you lost :( score is: " |> (add |> flip)) >> print >> (false |> thunk)
  * $check <| 30 |> gte
  * $endgame <| $check |> ($printLose |> ($printWin |> branchWith))
  *
@@ -691,11 +672,11 @@ export const branchWith = (onTrue) => (onFalse) => (predicate) => (val) =>
  * $counter <| 0
  * $check <| { $counter |> increment |> $counter } |> when
  *
- * true |> exec |> $check
- * true |> exec |> $check
- * false |> exec |> $check
- * true |> exec |> $check
- * false |> exec |> $check
+ * true |> $check
+ * true |> $check
+ * false |> $check
+ * true |> $check
+ * false |> $check
  *
  * $counter |> print
  * % 3

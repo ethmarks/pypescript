@@ -18,8 +18,6 @@ emit _ (StrLiteral str) = Right ("\"" ++ str ++ "\"")
 -- Ident special casts
 emit depth (Ident "read") = Right $ "read(" ++ frameName depth ++ ")"
 emit depth (Ident "store") = Right $ "store(" ++ frameName depth ++ ")"
-emit _ (Ident "true") = Right $ "_true"
-emit _ (Ident "false") = Right $ "_false"
 emit _ (Ident name) = Right name
 emit depth (Tank exprs) = do
   emits <- mapM (emit (depth + 1)) exprs
