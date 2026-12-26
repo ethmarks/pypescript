@@ -83,7 +83,7 @@ export const read = (frame) => (key) => {
 };
 
 /**
- * @type {<T>(tank: (it: any) => T) => T}
+ * @type {<T>(tank: () => T) => T}
  * @category Core
  * @description Pypes `undefined` into a tank and returns its output. Useful if
  * you have a tank which doesn't reference its `it` parameter, and you want to
@@ -96,7 +96,7 @@ export const read = (frame) => (key) => {
  * % 5
  * ```
  */
-export const exec = (tank) => tank(undefined);
+export const exec = (tank) => tank();
 
 /**
  * @type {(data: any) => void}
@@ -591,7 +591,7 @@ export const or = (b) => (a) => a || b;
 export const id = (data) => data;
 
 /**
- * @type {<T>(data: T) => (it: any) => T}
+ * @type {<T>(data: T) => () => T}
  * @category Control Flow
  * @description Converts a value into a [thunk](https://en.wikipedia.org/wiki/Thunk):
  * a tank which doesn't reference its `it` and just returns the original value.
@@ -602,7 +602,7 @@ export const id = (data) => data;
  * If you pair `thunk` with {@link exec} in a pypeline, they cancel out:
  * `5 |> thunk |> exec |> print`.
  */
-export const thunk = (data) => (it) => data;
+export const thunk = (data) => () => data;
 
 /**
  * @type {<T>(onTrue: T) => <F>(onFalse: F) => (bool: boolean) => T | F}
@@ -627,13 +627,13 @@ export const thunk = (data) => (it) => data;
 export const cond = (onTrue) => (onFalse) => (bool) => bool ? onTrue : onFalse;
 
 /**
- * @type {<T>(onTrue: (it: any) => T) => <F>(onFalse: (it: any) => F) => (bool: boolean) => T | F}
+ * @type {<T>(onTrue: () => T) => <F>(onFalse: () => F) => (bool: boolean) => T | F}
  * @category Control Flow
  * @description Uses a value to choose between two thunks, executes the
  * chosen tank, and returns the result.
  */
 export const branch = (onTrue) => (onFalse) => (bool) =>
-  bool ? onTrue(undefined) : onFalse(undefined);
+  bool ? onTrue() : onFalse();
 
 /**
  * @type {<V,T,F>(onTrue: (it: V) => T) => (onFalse: (it: V) => F) => (predicate: (it: V) => boolean) => (val: V) => T | F}
@@ -661,9 +661,9 @@ export const branchWith = (onTrue) => (onFalse) => (predicate) => (val) =>
   predicate(val) ? onTrue(val) : onFalse(val);
 
 /**
- * @type {(tank: (it: any) => void) => (bool: boolean) => void}
+ * @type {(tank: () => void) => (bool: boolean) => void}
  * @category Control Flow
- * @description Executes a thunk when a condition is met.
+ * @description Executes a thunk procedure when a condition is met.
  *
  * Only useful for side effects, since it doesn't return anything.
  *
@@ -683,7 +683,7 @@ export const branchWith = (onTrue) => (onFalse) => (predicate) => (val) =>
  * ```
  */
 export const when = (tank) => (bool) => {
-  if (bool) tank(undefined);
+  if (bool) tank();
 };
 
 /**
