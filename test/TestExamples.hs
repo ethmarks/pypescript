@@ -84,29 +84,29 @@ euler57Example :: String
 euler57Example =
   """
   $count <| 0
-
   $n <| 1
   $d <| 2
 
   $log10 <| (10 |> log) >> floor
 
-  $loop <| {
+  $step <| {
+    ({$count |> increment |> $count} |> when)
+    <| $d |> ($n |> add) |> $log10
+    |> ($d |> $log10 |> gt)
+
     $nextD <| $d |> (2 |> mul) |> ($n |> add)
     $n <| $d
     $d <| $nextD
 
-    % to circumvent javascript Number precision limits
-    % d is always strictly greater than n, so I don't need to check n
-    $d |> (10 |> (15 |> pow) |> gte)
-    |> ({ $n |> (10 |> div) |> $n } >> { $d |> (10 |> div) |> $d } |> when)
+    % cheekily scale by 1/10 to avoid JavaScript integer precision limit,
+    % without affecting log_10
+    ({$n |> (10 |> div) |> $n} >> {$d |> (10 |> div) |> $d} |> when)
+    <| 10 |> (15 |> pow)
+    |> ($d |> lt)
+  }
 
-    % when digits in numerator is greater than digits in denominator, increment
-    % count
-    $d |> ($n |> add) |> $log10 |> ($d |> $log10 |> gt)
-    |> ({$count |> increment |> $count} |> when)
-  } |> repeat
-
-  1000 |> $loop
+  1000 |> ($step |> repeat)
 
   $count |> print
+  % 153
   """
