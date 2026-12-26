@@ -1,8 +1,3 @@
-// PYPESCRIPT PREAMBLE
-// by Ethan Marks
-// https://github.com/ethmarks/pypescript
-//
-
 //
 // INTERNALS
 //
