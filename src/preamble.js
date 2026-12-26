@@ -913,7 +913,7 @@ export const cons = (item) => (list) => [item, ...list];
  * |> print
  * % 66
  *
- * $mylist <| 5 |> (10 |> range) |> peek
+ * $mylist <| 5 |> (10 |> range) |> print
  * % [5, 6, 7, 8, 9]
  *
  * $mylist |> length |> print
