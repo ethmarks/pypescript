@@ -3,7 +3,7 @@
     font-weight: bold;
     font-size: 3.5rem;
     display: flex;
-    font-family: "Maple Mono";
+    font-family: "Maple Mono", monospace;
 }
 #title span {
     display: inline-block;
@@ -28,7 +28,7 @@ h1 {
 #title + blockquote {
     font-size: 1.3em;
     font-weight: 500;
-    max-width: 70%;
+    max-width: 600px;
 
     /* resetting the default blockquote styles */
     margin: 0;

@@ -1,7 +1,7 @@
 @import "npm:highlight.js/styles/atom-one-dark.css";
 
 @font-face {
-    font-family: "Maple Mono";
+    font-family: "Maple Mono", sans-serif;
     font-style: normal;
     font-weight: 100 800;
     font-display: swap;
@@ -13,7 +13,7 @@
 }
 
 code {
-    font-family: "Maple Mono";
+    font-family: "Maple Mono", sans-serif;
     font-variant-ligatures: normal;
 }
 
