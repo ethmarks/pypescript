@@ -71,8 +71,12 @@ export const store = (frame) => (key) => (value) => {
  * valve. I mainly included it for symmetry with {@link store}, which _does_ have
  * uses.
  *
- * @example `"num" |> read |> print` reads the value of `$num` and prints it,
- * which is equivalent to `$num |> print`
+ * @example
+ * ```pype
+ * $num <| 5
+ * "num" |> read |> print
+ * % 5
+ * ```
  */
 export const read = (frame) => (key) => {
   frame = __walkFrame(frame, key) ?? frame;
@@ -85,11 +89,10 @@ export const read = (frame) => (key) => {
 /**
  * @type {<T>(tank: () => T) => T}
  * @category Core
- * @description Pypes `undefined` into a tank and returns its output. Useful if
- * you have a tank which doesn't reference its `it` parameter, and you want to
- * execute it for its side effects or for its output. It's a unary function
- * whose only argument is the tank (`(it: any) => any`) to execute.
-
+ * @description Executes a tank without passing any arguments and returns its
+ * output. Useful if you have a tank which doesn't reference its `it` parameter,
+ * and you want to execute it for its side effects or for its output.
+ *
  * @example
  * ```pype
  * {5 |> that} |> exec |> print
