@@ -36,7 +36,10 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Run example tests
+      - name: Update Cabal
+        run: cabal update
+
+      - name: Run tests on documentation examples
         run: pnpm test
 
       - name: Build site
