@@ -251,7 +251,7 @@ export const add = (b) => (a) => a + b;
  * @category Math
  * @description Sums a list of numbers.
  *
- * Equivalent to `add |> fold`
+ * Equivalent to `0 |> (add |> foldl)`
  */
 export const sum = (list) => list.reduce((acc, num) => acc + num, 0);
 
@@ -276,7 +276,7 @@ export const mul = (b) => (a) => a * b;
  * @category Math
  * @description Finds the product of a list of numbers.
  *
- * Equivalent to `mul |> fold`
+ * Equivalent to `0 |> (mul |> foldl)`
  */
 export const product = (list) => list.reduce((acc, num) => acc * num, 1);
 
@@ -548,18 +548,82 @@ export const lt = (b) => (a) => a < b;
 export const lte = (b) => (a) => a <= b;
 
 /**
- * @type {(b: any) => (a: any) => boolean}
+ * @type {<A,B>(b: B) => (a: A) => A | B}
  * @category Logic
- * @description Logical AND.
+ * @description Logical AND. If a is falsy, returns a, otherwise returns b. This
+ * is logically equivalent to boolean AND for boolean arguments, but it can also
+ * be used as a selector for non-boolean arguments.
+ *
+ * Note that it does NOT short-circuit like JavaScript AND, because PypeScript
+ * is strictly evaluated. Use {@link andt} if you want that behavior.
  */
 export const and = (b) => (a) => a && b;
 
 /**
- * @type {(b: any) => (a: any) => boolean}
+ * @type {<A,B>(b: B) => (a: A) => A | B}
  * @category Logic
- * @description Logical OR.
+ * @description Logical OR. If a is truthy, returns a, otherwise returns b. This
+ * is logically equivalent to boolean OR for boolean arguments, but it can also
+ * be used as a selector for non-boolean arguments.
+ *
+ * Note that it does NOT short-circuit like JavaScript OR, because PypeScript is
+ * strictly evaluated. Use {@link ort} if you want that behavior.
  */
 export const or = (b) => (a) => a || b;
+
+/**
+ * @type {<A,B>(b: () => B) => (a: A) => A | B}
+ * @category Logic
+ * @description Thunk logical AND. Similar to {@link and}, but `b` is
+ * a thunk. If `a` is falsy, it is returned and _the `b` thunk is never
+ * evaluated_. Otherwise, the value of the `b` thunk is returned. Useful if the
+ * `b` thunk has side-effects or is computationally expensive.
+ *
+ * @example
+ * ```pype
+ * $num <| 5
+ *
+ * 0 |> ({10 |> $num |> that} |> andt) |> print
+ * % 0
+ * $num |> print
+ * % 5
+ * % num is unchanged because 0 is falsy
+ *
+ * 2 |> ({10 |> $num |> that} |> andt) |> print
+ * % 10
+ * $num |> print
+ * % 10
+ * % num is updated because 2 is truthy
+ * ```
+ */
+export const andt = (b) => (a) => a && b();
+
+/**
+ * @type {<A,B>(b: () => B) => (a: A) => A | B}
+ * @category Logic
+ * @description Thunk logical OR. Similar to {@link or}, but `b` is
+ * a thunk. If `a` is truthy, it is returned and _the `b` thunk is never
+ * evaluated_. Otherwise, the value of the `b` thunk is returned. Useful if the
+ * `b` thunk has side-effects or is computationally expensive.
+ *
+ * @example
+ * ```pype
+ * $num <| 5
+ *
+ * 2 |> ({10 |> $num |> that} |> ort) |> print
+ * % 2
+ * $num |> print
+ * % 5
+ * % num is unchanged because 2 is truthy
+ *
+ * 0 |> ({10 |> $num |> that} |> ort) |> print
+ * % 10
+ * $num |> print
+ * % 10
+ * % num is updated because 0 is falsy
+ * ```
+ */
+export const ort = (b) => (a) => a || b();
 
 //
 // CONTROL FLOW STUFF
@@ -932,8 +996,9 @@ export const length = (list) => list.length;
  *
  * Includes the start but NOT the end.
  *
- * If the start is greater than the end, it returns an empty list. If you need a
- * descending list, try generating it ascending and then pyping into {@link reverse}.
+ * If the arguments are non-integers or if the start is greater than the end,
+ * it'll error. If you need a descending list, try generating it ascending and
+ * then pyping into {@link reverse}.
  *
  * @example
  * ```pype
@@ -946,8 +1011,20 @@ export const length = (list) => list.length;
  * % []
  * ```
  */
-export const range = (end) => (start) =>
-  Array.from({ length: end - start }, (_, idx) => idx + start);
+export const range = (end) => (start) => {
+  if (!(Number.isInteger(start) && Number.isInteger(end))) {
+    throw new Error(
+      `range expects integer arguments, but (start,end) was (${start},${end})`,
+    );
+  }
+  const len = end - start;
+  if (len < 0) {
+    throw new Error(
+      `range expects end to be greater than or equal to start, but their difference was ${len}`,
+    );
+  }
+  return Array.from({ length: len }, (_, idx) => idx + start);
+};
 
 /**
  * @type {(count: number) => number[]}
@@ -955,14 +1032,20 @@ export const range = (end) => (start) =>
  * @description Generates a list of natural numbers from 1 up to the specified
  * count.
  *
+ * Count must be a nonnegative integer, or it'll error.
+ *
  * @example
  * ```pype
  * 5 |> nats |> print
  * % [1, 2, 3, 4, 5]
  * ```
  */
-export const nats = (count) =>
-  Array.from({ length: count }, (_, idx) => idx + 1);
+export const nats = (count) => {
+  if (!(Number.isInteger(count) && count >= 0)) {
+    throw new Error(`nats expects a nonnegative integer, but got: ${count}`);
+  }
+  return Array.from({ length: count }, (_, idx) => idx + 1);
+};
 
 /**
  * @type {<T>(list: T[]) => T[]}
