@@ -15,10 +15,13 @@ const examples: Example[] = builtins
 
 // async makes it way easier to reason about stuff, so im using promisify
 const execAsync = promisify(exec);
+
 const parentDir = resolve(process.cwd(), "..");
+await execAsync("cabal build -O2", { cwd: parentDir });
+const binary = (await execAsync("cabal list-bin .", { cwd: parentDir })).stdout;
 
 async function transpile(ps: string): Promise<[boolean, string]> {
-  const promise = execAsync("cabal run -v0", { cwd: parentDir });
+  const promise = execAsync(binary);
 
   promise.child.stdin.write(ps);
   promise.child.stdin.end();
@@ -55,6 +58,7 @@ async function checkExample({
   const [transpileStatus, transpiled] = await transpile(program);
   if (transpileStatus === false) {
     console.error(`${name} could not transpile! ${transpiled}`);
+    return false;
   }
 
   const out = runProgram(transpiled);
@@ -62,25 +66,21 @@ async function checkExample({
   const result = out.join("\n");
   const expected = returns.join("\n");
 
-  if (result === expected) {
-    // console.log(`${name} passed!`);
-    return true;
-  } else {
+  if (result !== expected) {
     // formatting looks kinda terrible but its fine ig
     console.error(
       `${name} expected: \n\n${expected}\n\n but got: \n\n${result}\n\n`,
     );
     return false;
   }
+
+  return true;
 }
 
 let passedCount = 0;
-
 for (const example of examples) {
   const passed = await checkExample(example);
-  if (passed) {
-    passedCount += 1;
-  }
+  if (passed) passedCount += 1;
 }
 
 if (passedCount === examples.length) {
