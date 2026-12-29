@@ -39,14 +39,12 @@ fullTest = describe "full" $ do
       "31626"
 
 testFull :: String -> String -> Expectation
-testFull code res =
-  fmap
-    (tickToQuot . trim)
-    (readProcess "node" [] (transpile $ tickToQuot $ trim code))
-    >>= (`shouldBe` (tickToQuot $ trim res))
+testFull code res = do
+  result <- traverse (fmap clean . readProcess "node" []) (transpile (clean code))
+  result `shouldBe` Right (clean res)
 
-trim :: String -> String
-trim = dropWhileEnd isSpace . dropWhile isSpace
-
-tickToQuot :: String -> String
-tickToQuot = map (\c -> if c == '`' then '\"' else c)
+clean :: String -> String
+clean = (tickToQuot . trim)
+  where
+    trim = dropWhileEnd isSpace . dropWhile isSpace
+    tickToQuot = map (\c -> if c == '`' then '\"' else c)

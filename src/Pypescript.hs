@@ -3,22 +3,22 @@
 
 module Pypescript (transpile, run) where
 
+import Control.Monad ((>=>))
 import Pypescript.Emitter (emitProgram)
 import Pypescript.Lexer (tokenize)
 import Pypescript.Parser (parse)
 import Pypescript.Preamble (preamble)
 import System.Environment (getArgs)
-import System.IO (hIsTerminalDevice, stdin)
+import System.IO (hIsTerminalDevice, hPutStrLn, stderr, stdin)
 
 run :: IO ()
 run = getArgs >>= processArgs
 
-transpile :: String -> String
-transpile code = do
-  let res = tokenize code >>= parse >>= emitProgram
-  case res of
-    Left err -> "encountered an error :( " ++ err
-    Right out -> preamble ++ "\n\n" ++ out
+-- honestly this is just an excuse to use these fancy kleisi arrows
+transpile :: String -> Either String String
+transpile = tokenize >=> parse >=> emitProgram >=> prependPreamble
+  where
+    prependPreamble = pure . ((++) (preamble ++ "\n\n"))
 
 processArgs :: [String] -> IO ()
 processArgs args
@@ -34,7 +34,10 @@ processArgs [] = do
 processArgs args = putStrLn $ "unrecognized arguments: " ++ unwords args
 
 transpileCmd :: String -> IO ()
-transpileCmd = putStrLn . transpile
+transpileCmd code = do
+  case transpile code of
+    Left err -> hPutStrLn stderr err
+    Right program -> putStrLn program
 
 helpMsg :: String
 helpMsg =
