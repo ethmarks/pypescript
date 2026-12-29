@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "serve": "lume build -s",
-    "build": "lume build"
+    "build": "lume build",
+    "test": "node examples.test.ts"
   },
   "dependencies": {
     "@lumeland/lume": "^4.0.1",
