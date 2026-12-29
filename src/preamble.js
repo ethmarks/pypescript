@@ -102,23 +102,43 @@ export const read = (frame) => (key) => {
 export const exec = (tank) => tank();
 
 /**
- * @type {(data: any) => void}
+ * @type {<T>(data: T) => T}
  * @category Core
- * @description Prints a value out, to the console or terminal depending on
- * where you're running it.
+ * @description Prints a value out to the console or terminal depending on
+ * where you're running it. Returns the value, so you can use it in the middle
+ * of a pypeline.
  *
  * Just uses `console.log` behind the scenes.
  */
-export const print = (data) => console.log(data);
+export const print = (data) => {
+  console.log(data);
+  return data;
+};
 
 /**
- * @type {<T>(data: T) => T}
+ * @type {<T>(tank: (it: T) => void) => (data: T) => T}
  * @category Core
- * @description Exactly the same as {@link print}, but it returns the original value,
- * so you can put it in the middle of a pypeline.
+ * @description Pypes the value into a procedure, then returns the original
+ * value unchanged. Useful for applying arbitrary side effects in the middle of
+ * a pypeline.
+ *
+ * @example
+ * ```pype
+ * $num <| 0
+ *
+ * 8
+ * |> (5 |> mul)
+ * |> ({it |> $num} |> tap)
+ * |> (25 |> sub)
+ * |> print
+ * % 15
+ *
+ * $num |> print
+ * % 40
+ * ```
  */
-export const peek = (data) => {
-  console.log(data);
+export const tap = (tank) => (data) => {
+  tank(data);
   return data;
 };
 
