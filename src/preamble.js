@@ -698,6 +698,23 @@ export const cond = (onTrue) => (onFalse) => (bool) => bool ? onTrue : onFalse;
  * @category Control Flow
  * @description Uses a value to choose between two thunks, executes the
  * chosen tank, and returns the result.
+ * @example
+ * ```pype
+ * $score <| 10
+ * $onTrue <| {$score |> increment |> $score} >> ("correct" |> thunk)
+ * $onFalse <| {$score |> (3 |> sub) |> $score} >> ("wrong" |> thunk)
+ * $check <| $onFalse |> ($onTrue |> branch)
+ *
+ * true |> $check |> print
+ * % correct
+ * $score |> print
+ * % 11
+ *
+ * false |> $check |> print
+ * % wrong
+ * $score |> print
+ * % 8
+ * ```
  */
 export const branch = (onTrue) => (onFalse) => (bool) =>
   bool ? onTrue() : onFalse();
