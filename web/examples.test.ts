@@ -1,5 +1,5 @@
 import { builtins, parseExample } from "./_components/preamble.page.ts";
-import { exec } from "child_process";
+import { exec, execFile } from "child_process";
 import { promisify } from "util";
 import { resolve } from "path";
 import { runInNewContext } from "vm";
@@ -15,21 +15,29 @@ const examples: Example[] = builtins
 
 // async makes it way easier to reason about stuff, so im using promisify
 const execAsync = promisify(exec);
+const execFileAsync = promisify(execFile);
 
 const parentDir = resolve(process.cwd(), "..");
 await execAsync("cabal build -O2", { cwd: parentDir });
-const binary = (await execAsync("cabal list-bin .", { cwd: parentDir })).stdout;
+const binaryRes = await execAsync("cabal list-bin .", { cwd: parentDir });
+if (binaryRes.stderr !== "") throw new Error("couldn't get the binary path");
+const binary = binaryRes.stdout.trim();
 
 async function transpile(ps: string): Promise<[boolean, string]> {
-  const promise = execAsync(binary);
+  const promise = execFileAsync(binary);
 
-  promise.child.stdin.write(ps);
-  promise.child.stdin.end();
+  promise.child.stdin?.on("error", () => {});
 
-  const { stdout, stderr } = await promise;
+  promise.child.stdin?.write(ps);
+  promise.child.stdin?.end();
 
-  if (stderr !== "") return [false, stderr];
-  return [true, stdout];
+  try {
+    const { stdout, stderr } = await promise;
+    if (stderr !== "") return [false, stderr];
+    return [true, stdout];
+  } catch (err: any) {
+    return [false, err.stderr || err.message];
+  }
 }
 
 function runProgram(js: string): string[] {
