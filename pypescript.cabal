@@ -107,6 +107,7 @@ test-suite pypescript-test
     pypescript,
 
   other-modules:
+    TestDocs
     TestEmitter
     TestExamples
     TestFull
