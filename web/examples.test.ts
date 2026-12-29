@@ -18,8 +18,14 @@ const execAsync = promisify(exec);
 const execFileAsync = promisify(execFile);
 
 const parentDir = resolve(process.cwd(), "..");
-await execAsync("cabal build -O2", { cwd: parentDir });
-const binaryRes = await execAsync("cabal list-bin .", { cwd: parentDir });
+const buildRes = await execAsync("cabal build -O2 exe:pypescript", {
+  cwd: parentDir,
+});
+// im going to remove this once I diagnose what the problem is in ci
+console.log("build info:", buildRes.stdout, buildRes.stderr);
+const binaryRes = await execAsync("cabal list-bin exe:pypescript", {
+  cwd: parentDir,
+});
 if (binaryRes.stderr !== "") throw new Error("couldn't get the binary path");
 const binary = binaryRes.stdout.trim();
 
