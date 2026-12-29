@@ -871,6 +871,8 @@ export const when = (tank) => (bool) => {
  *
  * Only really useful for side effects, since it doesn't return anything.
  *
+ * Count must be a nonnegative integer, or it'll error.
+ *
  * @example
  * ```pype
  * 5 |> (print |> repeat)
@@ -882,6 +884,9 @@ export const when = (tank) => (bool) => {
  * ```
  */
 export const repeat = (tank) => (count) => {
+  if (!(Number.isInteger(count) && count >= 0)) {
+    throw new Error(`repeat expects a nonnegative integer, but got: ${count}`);
+  }
   for (let i = 0; i < count; i++) tank(i);
 };
 
@@ -911,7 +916,7 @@ export const list = () => [];
  * % [2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40]
  * ```
  */
-export const map = (tank) => (list) => list.map(tank);
+export const map = (tank) => (list) => list.map((it) => tank(it));
 
 /**
  * @type {<T>(predicate: (it: T) => boolean) => (list: T[]) => T[]}
@@ -928,7 +933,8 @@ export const map = (tank) => (list) => list.map(tank);
  * % [1, 2, 3, 4, 6, 12]
  * ```
  */
-export const filter = (predicate) => (list) => list.filter(predicate);
+export const filter = (predicate) => (list) =>
+  list.filter((it) => predicate(it));
 
 /**
  * @type {<T>(tank: (it: T) => (acc: T) => T) => (list: T[]) => T | void}
@@ -1007,9 +1013,9 @@ export const foldr = (tank) => (initial) => (list) =>
   list.reduceRight((acc, item) => tank(item)(acc), initial);
 
 /**
- * @type {<T>(tank: (it: T) => void) => (list: T[]) => void}
+ * @type {<T>(procedure: (it: T) => void) => (list: T[]) => void}
  * @category List
- * @description Passes each element of a list into a tank. Only useful for side
+ * @description Passes each element of a list into a procedure. Only useful for side
  * effects, since it doesn't return anything.
  *
  * @example
@@ -1024,7 +1030,8 @@ export const foldr = (tank) => (initial) => (list) =>
  * % num: 5
  * ```
  */
-export const each = (tank) => (list) => list.forEach(tank);
+export const each = (procedure) => (list) =>
+  list.forEach((it) => procedure(it));
 
 /**
  * @type {(idx: number) => <T>(list: T[]) => T}
@@ -1223,18 +1230,24 @@ export const lines = (str) => str.split("\n");
 /**
  * @type {(str: string) => string[]}
  * @category String
- * @description Splits a string into words.
+ * @description Splits a string into words based on whitespace.
  *
- * Equivalent to `" " |> split`
+ * Equivalent to `" " |> split` for simple strings with only single spaces, but
+ * has different behavior for strings with double or more spaces.
  * @example
  * ```pype
  * "abc 123 xyz"
  * |> words
  * |> print
  * % ['abc', '123', 'xyz']
+ *
+ * "  wasd   987  uvw "
+ * |> words
+ * |> print
+ * % ['wasd', '987', 'uvw']
  * ```
  */
-export const words = (str) => str.split(" ");
+export const words = (str) => str.trim().split(/\s+/);
 
 /**
  * @type {(str: string) => string[]}
