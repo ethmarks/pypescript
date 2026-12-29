@@ -56,7 +56,7 @@ export const __joint = (f, g) => (it) => g(f(it));
  * ```pype
  * $num <| 5
  * "num" |> read |> print
- * % 5
+ * % {@returns 5}
  * ```
  */
 export const read = (frame) => (key) => {
@@ -83,20 +83,20 @@ export const read = (frame) => (key) => {
  * ```pype
  * 5 |> ("num" |> store)
  * $num |> print
- * % 5
+ * % {@returns 5}
  *
  * {
  *  10 |> $num
  *  10 |> $newvalve
  *
  *  $num |> print
- *  % 10
+ *  % {@returns 10}
  *  $newvalve |> print
- *  % 10
+ *  % {@returns 10}
  * } |> exec
  *
  * $num |> print
- * % 10
+ * % {@returns 10}
  * % num was mutated inside the tank
  *
  * % $newvalve |> print
@@ -129,17 +129,17 @@ export const store = (frame) => (key) => (value) => {
  *  10 |> ("newvalve" |> shadow)
  *
  *  $num |> print
- *  % 10
+ *  % {@returns 10}
  *  $newvalve |> print
- *  % 10
+ *  % {@returns 10}
  *
  *  15 |> $num
  *  $num |> print
- *  % 15
+ *  % {@returns 15}
  * } |> exec
  *
  * $num |> print
- * % 5
+ * % {@returns 5}
  * % num was merely shadowed inside the tank, so the outer num is unchanged
  *
  * % $newvalve |> print
@@ -161,7 +161,7 @@ export const shadow = (frame) => (key) => (value) => {
  * @example
  * ```pype
  * {5 |> that} |> exec |> print
- * % 5
+ * % {@returns 5}
  * ```
  */
 export const exec = (tank) => tank();
@@ -196,10 +196,10 @@ export const print = (data) => {
  * |> ({it |> $num} |> tap)
  * |> (25 |> sub)
  * |> print
- * % 15
+ * % {@returns 15}
  *
  * $num |> print
- * % 40
+ * % {@returns 40}
  * ```
  */
 export const tap = (tank) => (data) => {
@@ -228,7 +228,7 @@ export const tap = (tank) => (data) => {
  * ```pype
  * $customPow <| Math.pow |> curry
  * 5 |> (2 |> $customPow) |> print
- * % 25
+ * % {@returns 25}
  * ```
  */
 export const curry = (func) => (b) => (a) => func(a, b);
@@ -273,7 +273,7 @@ export const curry3 = (func) => (c) => (b) => (a) => func(a, b, c);
  * ```pype
  * $customPow <| Math.pow |> (2 |> curryl)
  * 5 |> (2 |> $customPow) |> print
- * % 25
+ * % {@returns 25}
  *
  * % super contrived function which can take 4 arguments
  * $dateRaw <| "(...args) => new Date(...args)" |> eval
@@ -302,7 +302,7 @@ export const curryl = (n) => (func) => {
  * ```pype
  * $customPow <| Math.pow |> (2 |> curryf)
  * 2 |> (5 |> $customPow) |> print
- * % 25
+ * % {@returns 25}
  * ```
  */
 export const curryf = (n) => (func) => {
@@ -325,9 +325,9 @@ export const curryf = (n) => (func) => {
  * $nModTwelve <| 12 |> mod
  * $twelveModN <| 12 |> (mod |> flip)
  * 12 |> nats |> ($nModTwelve |> map) |> print
- * % [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 0]
+ * % {@returns [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 0]}
  * 12 |> nats |> ($twelveModN |> map) |> print
- * % [0, 0, 0, 0, 2, 0, 5, 4, 3, 2, 1, 0]
+ * % {@returns [0, 0, 0, 0, 2, 0, 5, 4, 3, 2, 1, 0]}
  * ```
  */
 export const flip = (func) => {
@@ -459,19 +459,19 @@ export const pow = (b) => (a) => a ** b;
  * @example
  * ```pype
  * 16 |> (2 |> root) |> print
- * % 4
+ * % {@returns 4}
  *
  * 2 |> (2 |> root) |> print
- * % 1.4142135623730951
+ * % {@returns 1.4142135623730951}
  *
  * 343 |> (3 |> root) |> print
- * % 7
+ * % {@returns 7}
  *
  * 625 |> (4 |> root) |> print
- * % 5
+ * % {@returns 5}
  *
  * 200 |> (1.7 |> root) |> print
- * % 22.57080539346032
+ * % {@returns 22.57080539346032}
  * ```
  */
 export const root = (b) => (a) =>
@@ -501,19 +501,19 @@ export const root = (b) => (a) =>
  *
  * ```pype
  * 100000 |> (10 |> log) |> print
- * % 5
+ * % {@returns 5}
  *
  * 128 |> (2 |> log) |> print
- * % 7
+ * % {@returns 7}
  *
  * 42 |> (3 |> log) |> print
- * % 3.40217350273288
+ * % {@returns 3.40217350273288}
  *
  * 500 |> ("nat" |> log) |> print
- * % 6.214608098422191
+ * % {@returns 6.214608098422191}
  *
  * euler |> exec |> ("nat" |> log) |> print
- * % 1
+ * % {@returns 1}
  * ```
  */
 export const log = (b) => (a) =>
@@ -589,7 +589,7 @@ export const euler = () => Math.E;
  * |> exp
  * |> ($start |> mul)
  * |> print
- * % 2225.540928492468
+ * % {@returns 2225.540928492468}
  * ```
  */
 export const exp = (x) => Math.exp(x);
@@ -608,7 +608,7 @@ export const exp = (x) => Math.exp(x);
  * >> (3 |> div)
  *
  * 5 |> $sphereVol |> print
- * % 523.5987755982989
+ * % {@returns 523.5987755982989}
  * ```
  */
 export const pi = () => Math.PI;
@@ -640,19 +640,19 @@ export const not = (x) => !x;
  * @example
  * ```pype
  * 5 |> (5 |> eq) |> print
- * % true
+ * % {@returns true}
  *
  * 5 |> (4 |> eq) |> print
- * % false
+ * % {@returns false}
  *
  * $arr <| 5 |> nats
  * $arr |> ($arr |> eq) |> print
- * % true
+ * % {@returns true}
  *
  * $arr1 <| 5 |> nats
  * $arr2 <| 5 |> nats
  * $arr1 |> ($arr2 |> eq) |> print
- * % false
+ * % {@returns false}
  * ```
  */
 export const eq = (b) => (a) => a === b;
@@ -730,15 +730,15 @@ export const or = (b) => (a) => a || b;
  * $num <| 5
  *
  * 0 |> ({10 |> $num |> that} |> andt) |> print
- * % 0
+ * % {@returns 0}
  * $num |> print
- * % 5
+ * % {@returns 5}
  * % num is unchanged because 0 is falsy
  *
  * 2 |> ({10 |> $num |> that} |> andt) |> print
- * % 10
+ * % {@returns 10}
  * $num |> print
- * % 10
+ * % {@returns 10}
  * % num is updated because 2 is truthy
  * ```
  */
@@ -757,15 +757,15 @@ export const andt = (b) => (a) => a && b();
  * $num <| 5
  *
  * 2 |> ({10 |> $num |> that} |> ort) |> print
- * % 2
+ * % {@returns 2}
  * $num |> print
- * % 5
+ * % {@returns 5}
  * % num is unchanged because 2 is truthy
  *
  * 0 |> ({10 |> $num |> that} |> ort) |> print
- * % 10
+ * % {@returns 10}
  * $num |> print
- * % 10
+ * % {@returns 10}
  * % num is updated because 0 is falsy
  * ```
  */
@@ -798,7 +798,7 @@ export const ort = (b) => (a) => a || b();
  * |> nats
  * |> ($doubleEveryThirdNum |> map)
  * |> print
- * % [1, 2, 6, 4, 5, 12, 7, 8, 18, 10, 11, 24, 13, 14, 30, 16, 17, 36, 19, 20]
+ * % {@returns [1, 2, 6, 4, 5, 12, 7, 8, 18, 10, 11, 24, 13, 14, 30, 16, 17, 36, 19, 20]}
  * ```
  */
 export const id = (data) => data;
@@ -830,9 +830,9 @@ export const thunk = (data) => () => data;
  * $fn <| "nope" |> ("yes!" |> cond)
  *
  * true |> $fn |> print
- * % yes!
+ * % {@returns yes!}
  * false |> $fn |> print
- * % nope
+ * % {@returns nope}
  * ```
  */
 export const cond = (onTrue) => (onFalse) => (bool) => bool ? onTrue : onFalse;
@@ -850,14 +850,14 @@ export const cond = (onTrue) => (onFalse) => (bool) => bool ? onTrue : onFalse;
  * $check <| $onFalse |> ($onTrue |> branch)
  *
  * true |> $check |> print
- * % correct
+ * % {@returns correct}
  * $score |> print
- * % 11
+ * % {@returns 11]
  *
  * false |> $check |> print
- * % wrong
+ * % {@returns wrong}
  * $score |> print
- * % 8
+ * % {@returns 8}
  * ```
  */
 export const branch = (onTrue) => (onFalse) => (bool) =>
@@ -877,12 +877,12 @@ export const branch = (onTrue) => (onFalse) => (bool) =>
  * $endgame <| $check |> ($printLose |> ($printWin |> branchWith))
  *
  * 40 |> $endgame |> print
- * % you won! score is: 40
- * % true
+ * % {@returns you won! score is: 40}
+ * % {@returns true}
  *
  * 20 |> $endgame |> print
- * % you lost :( score is: 20
- * % false
+ * % {@returns you lost :( score is: 20}
+ * % {@returns false}
  * ```
  */
 export const branchWith = (onTrue) => (onFalse) => (predicate) => (val) =>
@@ -907,7 +907,7 @@ export const branchWith = (onTrue) => (onFalse) => (predicate) => (val) =>
  * false |> $check
  *
  * $counter |> print
- * % 3
+ * % {@returns 3}
  * ```
  */
 export const when = (tank) => (bool) => {
@@ -926,11 +926,11 @@ export const when = (tank) => (bool) => {
  * @example
  * ```pype
  * 5 |> (print |> repeat)
- * % 0
- * % 1
- * % 2
- * % 3
- * % 4
+ * % {@returns 0}
+ * % {@returns 1}
+ * % {@returns 2}
+ * % {@returns 3}
+ * % {@returns 4}
  * ```
  */
 export const repeat = (tank) => (count) => {
@@ -963,7 +963,7 @@ export const list = () => [];
  * |> nats
  * |> ((2 |> mul) |> map)
  * |> print
- * % [2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40]
+ * % {@returns [2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40]}
  * ```
  */
 export const map = (tank) => (list) => list.map((it) => tank(it));
@@ -980,7 +980,7 @@ export const map = (tank) => (list) => list.map((it) => tank(it));
  * |> nats
  * |> ($divisorOf12 |> filter)
  * |> print
- * % [1, 2, 3, 4, 6, 12]
+ * % {@returns [1, 2, 3, 4, 6, 12]}
  * ```
  */
 export const filter = (predicate) => (list) =>
@@ -1031,7 +1031,7 @@ export const fold = (tank) => (list) => {
  * |> nats
  * |> ("Champernowne's constant: 0." |> (stringify >> add |> foldl))
  * |> print
- * % Champernowne's constant: 0.1234567891011121314151617181920
+ * % {@returns Champernowne's constant: 0.1234567891011121314151617181920}
  * ```
  */
 export const foldl = (tank) => (initial) => (list) =>
@@ -1051,12 +1051,12 @@ export const foldl = (tank) => (initial) => (list) =>
  * "abc" |> ("" |> split)
  * |> ("" |> (add |> foldl))
  * |> print
- * % abc
+ * % {@returns abc}
  *
  * "abc" |> ("" |> split)
  * |> ("" |> (add |> foldr))
  * |> print
- * % cba
+ * % {@returns cba}
  * ```
  */
 export const foldr = (tank) => (initial) => (list) =>
@@ -1073,11 +1073,11 @@ export const foldr = (tank) => (initial) => (list) =>
  * 5
  * |> nats
  * |> (("num: " |> prefix) >> print |> each)
- * % num: 1
- * % num: 2
- * % num: 3
- * % num: 4
- * % num: 5
+ * % {@returns num: 1}
+ * % {@returns num: 2}
+ * % {@returns num: 3}
+ * % {@returns num: 4}
+ * % {@returns num: 5}
  * ```
  */
 export const each = (procedure) => (list) =>
@@ -1095,7 +1095,7 @@ export const each = (procedure) => (list) =>
  * |> ((7 |> mod) >> (0 |> eq) |> filter)
  * |> (2 |> index)
  * |> print
- * % 21
+ * % {@returns 21}
  * ```
  */
 export const index = (idx) => (list) => list[idx];
@@ -1112,7 +1112,7 @@ export const index = (idx) => (list) => list[idx];
  * 5 |> nats
  * |> (100 |> push)
  * |> print
- * % [1, 2, 3, 4, 5, 100]
+ * % {@returns [1, 2, 3, 4, 5, 100]}
  * ```
  */
 export const push = (item) => (list) => [...list, item];
@@ -1132,7 +1132,7 @@ export const push = (item) => (list) => [...list, item];
  * 5 |> nats
  * |> (100 |> cons)
  * |> print
- * % [100, 1, 2, 3, 4, 5]
+ * % {@returns [100, 1, 2, 3, 4, 5]}
  * ```
  */
 export const cons = (item) => (list) => [item, ...list];
@@ -1146,13 +1146,13 @@ export const cons = (item) => (list) => [item, ...list];
  * "this string is sixty-six characters long, self-description go brrr"
  * |> length
  * |> print
- * % 66
+ * % {@returns 66}
  *
  * $mylist <| 5 |> (10 |> range) |> print
- * % [5, 6, 7, 8, 9]
+ * % {@returns [5, 6, 7, 8, 9]}
  *
  * $mylist |> length |> print
- * % 5
+ * % {@returns 5}
  * ```
  */
 export const length = (list) => list.length;
@@ -1171,13 +1171,13 @@ export const length = (list) => list.length;
  * @example
  * ```pype
  * 0 |> (5 |> range) |> print
- * % [0, 1, 2, 3, 4]
+ * % {@returns [0, 1, 2, 3, 4]}
  *
  * 5 |> (5 |> range) |> print
- * % []
+ * % {@returns []}
  *
  * 10 |> (5 |> range) |> print
- * % []
+ * % {@returns []}
  * ```
  */
 export const range = (end) => (start) => {
@@ -1200,7 +1200,7 @@ export const range = (end) => (start) => {
  * @example
  * ```pype
  * 5 |> nats |> print
- * % [1, 2, 3, 4, 5]
+ * % {@returns [1, 2, 3, 4, 5]}
  * ```
  */
 export const nats = (count) => {
@@ -1223,7 +1223,7 @@ export const nats = (count) => {
  * |> nats
  * |> reverse
  * |> print
- * % [5, 4, 3, 2, 1]
+ * % {@returns [5, 4, 3, 2, 1]}
  * ```
  */
 export const reverse = (list) => list.toReversed();
@@ -1241,7 +1241,7 @@ export const reverse = (list) => list.toReversed();
  * "abc hi 123 hi xyz"
  * |> (" hi " |> split)
  * |> print
- * % ['abc', '123', 'xyz']
+ * % {@returns ['abc', '123', 'xyz']}
  * ```
  */
 export const split = (separator) => (str) => str.split(separator);
@@ -1289,12 +1289,12 @@ export const lines = (str) => str.split("\n");
  * "abc 123 xyz"
  * |> words
  * |> print
- * % ['abc', '123', 'xyz']
+ * % {@returns ['abc', '123', 'xyz']}
  *
  * "  wasd   987  uvw "
  * |> words
  * |> print
- * % ['wasd', '987', 'uvw']
+ * % {@returns ['wasd', '987', 'uvw']}
  * ```
  */
 export const words = (str) => {
@@ -1314,7 +1314,7 @@ export const words = (str) => {
  * "abc 123 xyz"
  * |> chars
  * |> print
- * % ['a', 'b', 'c', ' ', '1', '2', '3', ' ', 'x', 'y', 'z']
+ * % {@returns ['a', 'b', 'c', ' ', '1', '2', '3', ' ', 'x', 'y', 'z']}
  * ```
  */
 export const chars = (str) => str.split("");
@@ -1330,7 +1330,7 @@ export const chars = (str) => str.split("");
  * |> (stringify |> map)
  * |> (", " |> join)
  * |> print
- * % 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
+ * % {@returns 1, 2, 3, 4, 5, 6, 7, 8, 9, 10}
  * ```
  */
 export const join = (separator) => (list) => list.join(separator);
@@ -1351,10 +1351,10 @@ export const join = (separator) => (list) => list.join(separator);
  * `add` vs `prefix`
  * ```pype
  * "foo" |> ("bar" |> add) |> print
- * % foobar
+ * % {@returns foobar}
  *
  * "foo" |> ("bar" |> prefix) |> print
- * % barfoo
+ * % {@returns barfoo}
  * ```
  */
 export const prefix = (b) => (a) => b + a;
