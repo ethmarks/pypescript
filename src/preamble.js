@@ -328,7 +328,7 @@ export const ceil = (x) => Math.ceil(x);
  * @description Adds two values. Takes the addend `b` first and the augend `a`
  * second, then performs `a + b`. Works on both numbers and strings.
  *
- * See also {@link concat} for the flipped version.
+ * See also {@link prefix} for the flipped version.
  * @category Math
  */
 export const add = (b) => (a) => a + b;
@@ -821,8 +821,8 @@ export const branch = (onTrue) => (onFalse) => (bool) =>
  *
  * @example
  * ```pype
- * $printWin <| ("you won! score is: " |> concat) >> print >> (true |> thunk)
- * $printLose <| ("you lost :( score is: " |> concat) >> print >> (false |> thunk)
+ * $printWin <| ("you won! score is: " |> prefix) >> print >> (true |> thunk)
+ * $printLose <| ("you lost :( score is: " |> prefix) >> print >> (false |> thunk)
  * $check <| 30 |> gte
  * $endgame <| $check |> ($printLose |> ($printWin |> branchWith))
  *
@@ -1016,7 +1016,7 @@ export const foldr = (tank) => (initial) => (list) =>
  * ```pype
  * 5
  * |> nats
- * |> (("num: " |> concat) >> print |> each)
+ * |> (("num: " |> prefix) >> print |> each)
  * % num: 1
  * % num: 2
  * % num: 3
@@ -1107,9 +1107,9 @@ export const length = (list) => list.length;
  *
  * Includes the start but NOT the end.
  *
- * If the arguments are non-integers or if the start is greater than the end,
- * it'll error. If you need a descending list, try generating it ascending and
- * then pyping into {@link reverse}.
+ * If the arguments are non-integers, it'll error. If the start is greater than
+ * or equal to the end, it'll return an empty list; if you need a descending
+ * list, try generating it ascending and then pyping into {@link reverse}.
  *
  * @example
  * ```pype
@@ -1119,8 +1119,8 @@ export const length = (list) => list.length;
  * 5 |> (5 |> range) |> print
  * % []
  *
- * % 10 |> (5 |> range) |> print
- * % ^^ throws an error
+ * 10 |> (5 |> range) |> print
+ * % []
  * ```
  */
 export const range = (end) => (start) => {
@@ -1129,13 +1129,7 @@ export const range = (end) => (start) => {
       `range expects integer arguments, but (start,end) was (${start},${end})`,
     );
   }
-  const len = end - start;
-  if (len < 0) {
-    throw new Error(
-      `range expects end to be greater than or equal to start, but their difference was ${len}`,
-    );
-  }
-  return Array.from({ length: len }, (_, idx) => idx + start);
+  return Array.from({ length: end - start }, (_, idx) => idx + start);
 };
 
 /**
@@ -1287,16 +1281,16 @@ export const join = (separator) => (list) => list.join(separator);
  * Equivalent to `add |> flip`.
  *
  * @example
- * `add` vs `concat`
+ * `add` vs `prefix`
  * ```pype
  * "foo" |> ("bar" |> add) |> print
  * % foobar
  *
- * "foo" |> ("bar" |> concat) |> print
+ * "foo" |> ("bar" |> prefix) |> print
  * % barfoo
  * ```
  */
-export const concat = (b) => (a) => b + a;
+export const prefix = (b) => (a) => b + a;
 
 /**
  * @type {(str: string) => string}
