@@ -70,7 +70,9 @@ function printGroup([groupname, bs]: [string, Builtin[]]): string {
   return `## ${groupname}\n\n` + bs.map(printBuiltin).join("\n");
 }
 
-function parseExample(raw: string | undefined): [string, string, string[]] {
+export function parseExample(
+  raw: string | undefined,
+): [string, string, string[]] {
   if (!raw) return ["", "", []];
 
   let md = raw;
@@ -139,7 +141,7 @@ const raw = await readFile(PATH, "utf8");
 
 const comments = raw.split("/**");
 
-const builtins = comments
+export const builtins = comments
   .map(parseComment)
   .filter(Boolean)
   .filter(({ name }) => !name.startsWith("__"));

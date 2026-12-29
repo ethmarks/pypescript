@@ -1,0 +1,78 @@
+import { builtins, parseExample } from "./_components/preamble.page.ts";
+import { exec } from "child_process";
+import { promisify } from "util";
+import { resolve } from "path";
+import { runInNewContext } from "vm";
+
+type Example = { name: string; program: string; returns: string[] };
+
+const examples: Example[] = builtins
+  .map((b) => {
+    const [_, program, returns] = parseExample(b.example);
+    return { name: b.name, program, returns };
+  })
+  .filter(({ program, returns }) => program !== "" && returns.length > 0);
+
+// async makes it way easier to reason about stuff, so im using promisify
+const execAsync = promisify(exec);
+const parentDir = resolve(process.cwd(), "..");
+
+async function transpile(ps: string): Promise<[boolean, string]> {
+  const promise = execAsync("cabal run -v0", { cwd: parentDir });
+
+  promise.child.stdin.write(ps);
+  promise.child.stdin.end();
+
+  const { stdout, stderr } = await promise;
+
+  if (stderr !== "") return [false, stderr];
+  return [true, stdout];
+}
+
+function runProgram(js: string): string[] {
+  const out = [];
+  const customConsole = { log: (val: any) => out.push(String(val)) };
+
+  runInNewContext(js, { console: customConsole });
+  return out;
+}
+
+async function checkExample({
+  name,
+  program,
+  returns,
+}: Example): Promise<boolean> {
+  const [transpileStatus, transpiled] = await transpile(program);
+  if (transpileStatus === false) {
+    console.error(`${name} could not transpile! ${transpiled}`);
+  }
+
+  const out = runProgram(transpiled);
+
+  const result = out.join("\n");
+  const expected = returns.join("\n");
+
+  if (result === expected) {
+    // console.log(`${name} passed!`);
+    return true;
+  } else {
+    // formatting looks kinda terrible but its fine ig
+    console.error(
+      `${name} expected: \n\n${expected}\n\n but got: \n\n${result}\n\n`,
+    );
+    return false;
+  }
+}
+
+let passedCount = 0;
+
+for (const example of examples) {
+  const passed = await checkExample(example);
+  if (passed) {
+    passedCount += 1;
+  }
+}
+
+console.log(
+  `out of ${examples.length} examples, ${passedCount} passed and ${examples.length - passedCount} failed.`,
+);
