@@ -208,57 +208,107 @@ export const tap = (tank) => (data) => {
 };
 
 /**
+ * @type {<A,B,R>(func: (a: A, b: B) => R) => (b: B) => (a: A) => R}
+ * @category Core
+ * @description The curry builtins let you transform a variadic function into a
+ * curried tank. Since it's impossible to define, invoke, or express polyadic
+ * tanks in Pypescript, this is exclusively useful for default JavaScript
+ * functions and external library functions.
+ *
+ * `curry` expects a binary function, and transforms it data-last, so the _last_
+ * argument of the function is the _first_ thing that must be pyped in.
+ *
+ * Use {@link curry3} to curry ternary functions, use {@link curryl} to curry
+ * arbitrary-arity functions, and use {@link curryf} to curry data-first
+ * (preserving the original argument order)
+ *
+ * Equivalent to `2 |> curryl`.
+ *
+ * @example
+ * ```pype
+ * $customPow <| Math.pow |> curry
+ * 5 |> (2 |> $customPow) |> print
+ * % 25
+ * ```
+ */
+export const curry = (func) => (b) => (a) => func(a, b);
+
+/**
+ * @type {<A,B,C,R>(func: (a: A, b: B, c: C) => R) => (c: C) => (b: B) => (a: A) => R}
+ * @category Core
+ * @description `curry3` is similar to {@link curry}, but it expects a ternary
+ * function instead of a binary one.
+ *
+ * Equivalent to `3 |> curryl`.
+ *
+ * @example
+ * ```pype
+ * $json <| JSON.stringify |> curry3
+ * $fmt <| null |> (2 |> $json)
+ * 5 |> nats |> $fmt |> print
+ * % [
+ * %   1,
+ * %   2,
+ * %   3,
+ * %   4,
+ * %   5
+ * % ]
+ * ```
+ */
+export const curry3 = (func) => (c) => (b) => (a) => func(a, b, c);
+
+/**
  * @type {(n: number) => (func: (...args: any[]) => any) => (a: any) => any}
  * @category Core
  *
- * @description Transforms a variadic function into a curried tank. Since it's
- * impossible to define, invoke, or express polyadic tanks in Pypescript, this
- * is exclusively for default JavaScript functions and external library
- * functions. It's a curried binary function; the first argument is the number
- * of arguments that the variadic function has (`number`), and the second
- * argument is the variadic function which you want to curry-ify.
- *
- * Note that by default, curryl preserves the argument order of the function,
- * which means that the first argument is the base and the second argument is
- * the exponent, which is the opposite of the data-last approach of most of
- * Pypescript builtins. If you want to make it data-last, you can use
- * {@link curryr} (curry right).
+ * @description Data-last general form of {@link curry} and {@link curry3}
+ * which allows for currying functions which have an arbitrary number of
+ * arguments. Few default JavaScript functions take more than 3 arguments, so
+ * this is mainly useful for external library functions.
  *
  * Also note that the type signature is just an approximation, because these
  * kinds of functions are really tricky.
  *
- * @alias {@link curry}
- *
  * @example
  * ```pype
  * $customPow <| Math.pow |> (2 |> curryl)
- * 2 |> (5 |> $customPow) |> print
+ * 5 |> (2 |> $customPow) |> print
  * % 25
+ *
+ * % super contrived function which can take 4 arguments
+ * $dateRaw <| "(...args) => new Date(...args)" |> eval
+ * $date <| $dateRaw |> (4 |> curryl)
+ * % oct 29, 1969, 6:00 UTC: first message sent over ARPANET
+ * $lo <| 1969 |> (9 |> (29 |> (6 |> $date)))
+ * $lo |> print
+ * % 1969-10-29T11:00:00.000Z
+ * % idk the timezone might be different or something
  * ```
  */
 export const curryl = (n) => (func) => {
   return function curried(...args) {
     if (args.length >= n) return func(...args);
-    return (nextArg) => curried(...args, nextArg);
+    return (nextArg) => curried(nextArg, ...args);
   };
 };
-
-/**
- * @description Alias of curryl
- */
-const curry = curryl;
 
 /**
  * @type {(n: number) => (func: (...args: any[]) => any) => (a: any) => any}
  * @category Core
  *
- * @description Transforms a variadic function into a curried tank.
- * See {@link curryl} for a more detailed explanation.
+ * @description Data-first version of {@link curryl}.
+ *
+ * @example
+ * ```pype
+ * $customPow <| Math.pow |> (2 |> curryf)
+ * 2 |> (5 |> $customPow) |> print
+ * % 25
+ * ```
  */
-export const curryr = (n) => (func) => {
+export const curryf = (n) => (func) => {
   return function curried(...args) {
     if (args.length >= n) return func(...args);
-    return (nextArg) => curried(nextArg, ...args);
+    return (nextArg) => curried(...args, nextArg);
   };
 };
 
@@ -1207,7 +1257,7 @@ export const split = (separator) => (str) => str.split(separator);
  * ```pype
  * $format
  * <| JSON.parse
- * >> (null |> (2 |> (JSON.stringify |> (3 |> curryr))))
+ * >> (null |> (2 |> (JSON.stringify |> curry3)))
  *
  * "{ \"hi\": [1,2,3,4] }"
  * |> $format
