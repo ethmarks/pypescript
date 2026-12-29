@@ -18,7 +18,7 @@ const execAsync = promisify(exec);
 const execFileAsync = promisify(execFile);
 
 const parentDir = resolve(process.cwd(), "..");
-const buildRes = await execAsync("cabal build -O2 exe:pypescript", {
+const buildRes = await execAsync("cabal build exe:pypescript", {
   cwd: parentDir,
 });
 // im going to remove this once I diagnose what the problem is in ci
