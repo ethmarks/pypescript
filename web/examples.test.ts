@@ -31,7 +31,17 @@ async function transpile(ps: string): Promise<[boolean, string]> {
 
 function runProgram(js: string): string[] {
   const out = [];
-  const customConsole = { log: (val: any) => out.push(String(val)) };
+  const customConsole = {
+    log: (val: any) => {
+      let str = JSON.stringify(val);
+      if (str.startsWith('"')) str = str.slice(1);
+      if (str.endsWith('"')) str = str.slice(0, -1);
+      str = str.replaceAll('"', "'");
+      if (Array.isArray(val)) str = str.replaceAll(",", ", ");
+
+      out.push(str);
+    },
+  };
 
   runInNewContext(js, { console: customConsole });
   return out;
@@ -73,6 +83,12 @@ for (const example of examples) {
   }
 }
 
-console.log(
-  `out of ${examples.length} examples, ${passedCount} passed and ${examples.length - passedCount} failed.`,
-);
+if (passedCount === examples.length) {
+  console.log("all examples passed! yay!");
+  process.exit(0);
+} else {
+  console.error(
+    `out of ${examples.length} examples, ${passedCount} passed and ${examples.length - passedCount} failed.`,
+  );
+  process.exit(1);
+}

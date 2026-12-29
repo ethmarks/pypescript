@@ -273,7 +273,7 @@ export const curry3 = (func) => (c) => (b) => (a) => func(a, b, c);
  * ```pype
  * $customPow <| Math.pow |> (2 |> curryl)
  * 5 |> (2 |> $customPow) |> print
- * % {@returns 25}
+ * % 25
  *
  * % super contrived function which can take 4 arguments
  * $dateRaw <| "(...args) => new Date(...args)" |> eval
@@ -852,7 +852,7 @@ export const cond = (onTrue) => (onFalse) => (bool) => bool ? onTrue : onFalse;
  * true |> $check |> print
  * % {@returns correct}
  * $score |> print
- * % {@returns 11]
+ * % {@returns 11}
  *
  * false |> $check |> print
  * % {@returns wrong}

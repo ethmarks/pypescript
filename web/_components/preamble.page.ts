@@ -82,9 +82,9 @@ export function parseExample(
     .replaceAll("\n * ", "\n")
     .replaceAll("\n *\n", "\n\n")
     .replaceAll(/{@link (\w+)}/g, "[`$1`](#$1)")
-    .replaceAll(/{@returns (\w+)}/g, "$1");
+    .replaceAll(/{@returns (.+)}/g, "$1");
 
-  const returns = [...raw.matchAll(/{@returns (\w+)}/g)].map(([_, r]) => r);
+  const returns = [...raw.matchAll(/{@returns (.+)}/g)].map(([_, r]) => r);
 
   const programMatch = md.match(/```pype((.|\s)*)```/);
   const program = programMatch === null ? "" : programMatch[1];
