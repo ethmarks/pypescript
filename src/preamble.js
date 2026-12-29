@@ -276,7 +276,7 @@ export const mul = (b) => (a) => a * b;
  * @category Math
  * @description Finds the product of a list of numbers.
  *
- * Equivalent to `0 |> (mul |> foldl)`
+ * Equivalent to `1 |> (mul |> foldl)`
  */
 export const product = (list) => list.reduce((acc, num) => acc * num, 1);
 
@@ -315,8 +315,9 @@ export const pow = (b) => (a) => a ** b;
  * radicand `a` second, then performs `a ** (1/b)` (aka `ᵇ√a`, btw look at my
  * fancy unicode math).
  *
- * If the degree is exactly 2, it uses the native `Math.sqrt` function.
- * Otherwise, it uses exponentiation by a reciprocal power.
+ * If the degree is exactly 2, it uses the native `Math.sqrt` function. If the
+ * degree is exactly 3, it uses the native `Math.cbrt` function. Otherwise, it
+ * uses exponentiation by a reciprocal power.
  *
  * @example
  * ```pype
@@ -326,6 +327,9 @@ export const pow = (b) => (a) => a ** b;
  * 2 |> (2 |> root) |> print
  * % 1.4142135623730951
  *
+ * 343 |> (3 |> root) |> print
+ * % 7
+ *
  * 625 |> (4 |> root) |> print
  * % 5
  *
@@ -333,7 +337,12 @@ export const pow = (b) => (a) => a ** b;
  * % 22.57080539346032
  * ```
  */
-export const root = (b) => (a) => b === 2 ? Math.sqrt(a) : a ** (1 / b);
+export const root = (b) => (a) =>
+  b === 2
+    ? Math.sqrt(a)
+    : b === 3
+    ? Math.cbrt(a)
+    : a ** (1 / b);
 
 /**
  * @type {(b: number | "nat") => (a: number) => number}
@@ -679,8 +688,6 @@ export const thunk = (data) => () => data;
  * (`boolean`). If the condition is false, it returns the value of onFalse, and
  * if the condition is true, it returns the value of onTrue.
  *
- * Special case of {@link branch} where `onTrue` and `onFalse` are both thunks.
- *
  * @example
  * ```pype
  * $fn <| "nope" |> ("yes!" |> cond)
@@ -1019,13 +1026,14 @@ export const length = (list) => list.length;
  *
  * @example
  * ```pype
- * 0 |> (5 |> range)
- * |> print
+ * 0 |> (5 |> range) |> print
  * % [0, 1, 2, 3, 4]
  *
- * 10 |> (5 |> range)
- * |> print
+ * 5 |> (5 |> range) |> print
  * % []
+ *
+ * % 10 |> (5 |> range) |> print
+ * % ^^ throws an error
  * ```
  */
 export const range = (end) => (start) => {
