@@ -260,8 +260,10 @@ export const ceil = (x) => Math.ceil(x);
 
 /**
  * @type {(b: number | string) => (a: number | string) => (number | string)}
- * @description Adds two numbers. Takes the addend `b` first and the augend `a`
+ * @description Adds two values. Takes the addend `b` first and the augend `a`
  * second, then performs `a + b`. Works on both numbers and strings.
+ *
+ * See also {@link concat} for the flipped version.
  * @category Math
  */
 export const add = (b) => (a) => a + b;
@@ -754,8 +756,8 @@ export const branch = (onTrue) => (onFalse) => (bool) =>
  *
  * @example
  * ```pype
- * $printWin <| ("you won! score is: " |> (add |> flip)) >> print >> (true |> thunk)
- * $printLose <| ("you lost :( score is: " |> (add |> flip)) >> print >> (false |> thunk)
+ * $printWin <| ("you won! score is: " |> concat) >> print >> (true |> thunk)
+ * $printLose <| ("you lost :( score is: " |> concat) >> print >> (false |> thunk)
  * $check <| 30 |> gte
  * $endgame <| $check |> ($printLose |> ($printWin |> branchWith))
  *
@@ -949,7 +951,7 @@ export const foldr = (tank) => (initial) => (list) =>
  * ```pype
  * 5
  * |> nats
- * |> (("num: " |> (add |> flip)) >> print |> each)
+ * |> (("num: " |> concat) >> print |> each)
  * % num: 1
  * % num: 2
  * % num: 3
@@ -1206,6 +1208,30 @@ export const chars = (str) => str.split("");
  * ```
  */
 export const join = (separator) => (list) => list.join(separator);
+
+/**
+ * @type {(b: number | string) => (a: number | string) => (number | string)}
+ * @category String
+ * @description Adds two values in the opposite direction as {@link add}. Takes
+ * the augend `b` first and the addend `a` second, then performs `b + a`.
+ *
+ * Works on both numbers and strings, but there's zero reason to use it with
+ * numbers because addition is commutative on numbers, and `add` is far more
+ * idiomatic.
+ *
+ * Equivalent to `add |> flip`.
+ *
+ * @example
+ * `add` vs `concat`
+ * ```pype
+ * "foo" |> ("bar" |> add) |> print
+ * % foobar
+ *
+ * "foo" |> ("bar" |> concat) |> print
+ * % barfoo
+ * ```
+ */
+export const concat = (b) => (a) => b + a;
 
 /**
  * @type {(str: string) => string}
