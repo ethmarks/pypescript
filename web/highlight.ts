@@ -127,7 +127,7 @@ export default () => (site: Lume.Site) => {
             prefix == "ts",
           );
 
-          // when I override innerHTML, it destroys the copy button that
+          // when I overwrite innerHTML, it destroys the copy button that
           // simple-wiki injects, but i kinda like that copy button, so I'm
           // redoing the steps here:
           // https://github.com/lumeland/theme-simple-wiki/blob/90c26773e0391eece0a8439d920f7cbca906b67b/mod.ts#L89-L91

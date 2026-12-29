@@ -28,7 +28,8 @@ export const __valve = (frame, key, val) => {
   if (Object.hasOwn(frame.me, key) && typeof frame.me[key] === "function") {
     return frame.me[key](val);
   }
-  return store(frame)(key)(val);
+  // using shadow rather than store, since the frame was already walked
+  return shadow(frame)(key)(val);
 };
 
 /** @type {<IT, IR, THAT>(f: (it: IT) => IR, g: (it: IR) => THAT) => (it: IT) => THAT} */
@@ -37,26 +38,6 @@ export const __joint = (f, g) => (it) => g(f(it));
 //
 // CORE STUFF
 //
-
-/**
- * @type {(frame: Frame) => (key: string) => <T>(value: T) => T}
- * @category Core
- * @description Stores a value in a store the same way that a valve does.
- *
- * Uses lexical scoping.
- *
- * For storing ordinary values, it's usually more ergonomic to just pype into a
- * valve, but the only way to overwrite a valve which contains a tank is to use
- * `store` directly.
- *
- * @example `5 |> ("num" |> store)` stores `5` in `$num`, which is
- * equivalent to `5 |> $num`.
- */
-export const store = (frame) => (key) => (value) => {
-  frame = __walkFrame(frame, key) ?? frame;
-  frame.me[key] = value;
-  return value;
-};
 
 /**
  * @type {(frame: Frame) => (key: string) => any}
@@ -84,6 +65,90 @@ export const read = (frame) => (key) => {
     throw new Error(`Tried to pype out of empty valve '$${key}'`);
   }
   return frame.me[key];
+};
+
+/**
+ * @type {(frame: Frame) => (key: string) => <T>(value: T) => T}
+ * @category Core
+ * @description Stores a value the same way that a valve does.
+ *
+ * Uses lexical scoping with mutation semantics, so it'll overwrite if the valve
+ * already exists in an enclosing scope.
+ *
+ * For storing ordinary values, it's usually more ergonomic to just pype into a
+ * valve, but the only way to overwrite a valve which contains a tank is to use
+ * `store` directly.
+ *
+ * @example
+ * ```pype
+ * 5 |> ("num" |> store)
+ * $num |> print
+ * % 5
+ *
+ * {
+ *  10 |> $num
+ *  10 |> $newvalve
+ *
+ *  $num |> print
+ *  % 10
+ *  $newvalve |> print
+ *  % 10
+ * } |> exec
+ *
+ * $num |> print
+ * % 10
+ * % num was mutated inside the tank
+ *
+ * % $newvalve |> print
+ * % ^^ will error because $newvalve was never defined outside the tank
+ * ```
+ */
+export const store = (frame) => (key) => (value) => {
+  frame = __walkFrame(frame, key) ?? frame;
+  frame.me[key] = value;
+  return value;
+};
+
+/**
+ * @type {(frame: Frame) => (key: string) => <T>(value: T) => T}
+ * @category Core
+ * @description Stores a value using shadowing semantics, so it
+ * will NOT overwrite if the valve already exists in an enclosing scopes.
+ *
+ * Uses lexical scoping with shadowing semantics, so it always uses the current
+ * scope rather than walking up enclosing scopes. Note that you only need to use
+ * `shadow` once per valve per scope, and after that pyping into valves will work
+ * normally.
+ *
+ * @example
+ * ```pype
+ * $num <| 5
+ *
+ * {
+ *  10 |> ("num" |> shadow)
+ *  10 |> ("newvalve" |> shadow)
+ *
+ *  $num |> print
+ *  % 10
+ *  $newvalve |> print
+ *  % 10
+ *
+ *  15 |> $num
+ *  $num |> print
+ *  % 15
+ * } |> exec
+ *
+ * $num |> print
+ * % 5
+ * % num was merely shadowed inside the tank, so the outer num is unchanged
+ *
+ * % $newvalve |> print
+ * % ^^ will error because newvalve was never defined outside the tank
+ * ```
+ */
+export const shadow = (frame) => (key) => (value) => {
+  frame.me[key] = value;
+  return value;
 };
 
 /**
