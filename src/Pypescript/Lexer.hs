@@ -51,17 +51,28 @@ tokenize input = go [] input
     go acc ('"' : rest) = do
       (str, restrest) <- readString rest
       go (TokString str : acc) restrest
+
+    -- negative numbers
+    go acc ('-' : rest) = do
+      (num, numRest) <- readNum rest
+      go ((TokNum $ negate num) : acc) numRest
+
+    -- everything else
     go acc (c : rest)
       | isAlpha c =
           let (name, identRest) = span isIdentChar (c : rest)
            in go ((TokIdent name) : acc) identRest
       | isDigit c = do
-          let (numStr, numRest) = span (\x -> isDigit x || x == '.') (c : rest)
-          num <- case readMaybe numStr of
-            Just x -> Right x
-            Nothing -> Left ("couldn't parse number: " ++ numStr)
+          (num, numRest) <- readNum (c : rest)
           go ((TokNum num) : acc) numRest
-      | otherwise = Left ("error for some reason on char: " ++ [c])
+      | otherwise = Left ("unrecognized char: '" ++ [c] ++ "'")
+
+readNum :: String -> Either String (Double, String)
+readNum input = case (readMaybe numStr :: Maybe Double) of
+  Just num -> Right (num, numRest)
+  Nothing -> Left ("couldn't parse number: " ++ numStr)
+  where
+    (numStr, numRest) = span (\x -> isDigit x || x == '.') input
 
 readString :: String -> Either String (String, String)
 readString input = go [] input

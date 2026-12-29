@@ -21,6 +21,10 @@ fullTest = describe "full" $ do
     testFull
       greetExample
       "Hi Ethan! Your number is 42"
+  it "negative" $
+    testFull
+      "-5 |> (10 |> add) |> print"
+      "5"
   it "project euler 15" $
     testFull
       euler15Example
