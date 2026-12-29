@@ -1297,7 +1297,11 @@ export const lines = (str) => str.split("\n");
  * % ['wasd', '987', 'uvw']
  * ```
  */
-export const words = (str) => str.trim().split(/\s+/);
+export const words = (str) => {
+  const ws = str.trim().split(/\s+/);
+  if (ws.length === 1 && ws[0] == "") return [];
+  return ws;
+};
 
 /**
  * @type {(str: string) => string[]}
