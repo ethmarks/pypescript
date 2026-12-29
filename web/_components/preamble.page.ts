@@ -70,6 +70,30 @@ function printGroup([groupname, bs]: [string, Builtin[]]): string {
   return `## ${groupname}\n\n` + bs.map(printBuiltin).join("\n");
 }
 
+function parseExample(raw: string | undefined): [string, string, string[]] {
+  if (!raw) return ["", "", []];
+
+  let md = raw;
+
+  md = md
+    .replace(/^\* /, "")
+    .replaceAll("\n * ", "\n")
+    .replaceAll("\n *\n", "\n\n")
+    .replaceAll(/{@link (\w+)}/g, "[`$1`](#$1)")
+    .replaceAll(/{@returns (\w+)}/g, "$1");
+
+  const returns = [...raw.matchAll(/{@returns (\w+)}/g)].map(([_, r]) => r);
+
+  const programMatch = md.match(/```pype((.|\s)*)```/);
+  const program = programMatch === null ? "" : programMatch[1];
+
+  if (md.includes("```")) md = "\n" + md;
+
+  md = "Example: " + md;
+
+  return [md, program, returns];
+}
+
 function printBuiltin(builtin: Builtin): string {
   let desc = builtin.description ?? "no description yet, sorry!";
   desc = desc
@@ -96,17 +120,7 @@ function printBuiltin(builtin: Builtin): string {
     alias = "Alias: " + alias;
   }
 
-  let example = builtin.example ?? "";
-  if (example) {
-    if (example.startsWith("* ")) example = example.slice(2);
-    example = example
-      .replaceAll("\n * ", "\n")
-      .replaceAll("\n *\n", "\n\n")
-      .replaceAll(/{@link (\w+)}/g, "[`$1`](#$1)");
-
-    if (example.includes("```")) example = "\n" + example;
-    example = "Example: " + example;
-  }
+  const example = parseExample(builtin.example)[0];
 
   return `
   ### ${builtin.name}
