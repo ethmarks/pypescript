@@ -1,0 +1,5 @@
+# since nearly 82% of the file is just JSDoc, it doesn't really make sense to
+# count it as full-fledged JS. Also, I don't want the whole repo to be labeled
+# as a JavaScript project because it's really a Haskell project which has a lot
+# of bytes of JavaScript, most of which is documentation.
+src/preamble.js linguist-documentation
