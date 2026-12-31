@@ -1,0 +1,44 @@
+name: Build Binaries
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            artifact_name: pypescript-linux
+            bin_name: pypescript
+          - os: macos-latest
+            artifact_name: pypescript-macos
+            bin_name: pypescript
+          - os: windows-latest
+            artifact_name: pypescript-windows.exe
+            bin_name: pypescript.exe
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Haskell
+        uses: haskell-actions/setup@v2
+        with:
+          ghc-version: "9.14.1"
+          cabal-version: "3.16.1.0"
+
+      - name: Build binary
+        run: cabal build --enable-optimization
+
+      - name: Locate and rename binary
+        shell: bash
+        run: |
+          BIN_PATH=$(cabal list-bin ${{ matrix.bin_name }})
+          cp "$BIN_PATH" "${{ matrix.artifact_name }}"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact_name }}
+          path: ${{ matrix.artifact_name }}
