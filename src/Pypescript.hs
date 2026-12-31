@@ -45,7 +45,7 @@ transpileCmd code = do
 helpMsg :: String
 helpMsg =
   """
-  PypeScript CLI
+  PypeScript CLI v1.0.0
 
   Transpiles PypeScript to JavaScript
 
