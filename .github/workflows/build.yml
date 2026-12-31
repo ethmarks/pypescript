@@ -17,7 +17,7 @@ jobs:
             bin_name: pypescript
           - os: windows-latest
             artifact_name: pypescript-windows.exe
-            bin_name: pypescript.exe
+            bin_name: pypescript
 
     steps:
       - uses: actions/checkout@v4
