@@ -18,15 +18,17 @@ name: pypescript
 -- PVP summary:     +-+------- breaking API changes
 --                  | | +----- non-breaking API additions
 --                  | | | +--- code changes with no API change
-version: 0.1.0.0
+version: 1.0.0
 -- A short (one-line) description of the package.
 synopsis:
-  PypeScript is a language that transpiles to JavaScript and uses pipes.
+  PypeScript is a silly little pipeline language that transpiles to JavaScript
 
 -- A longer description of the package.
--- description:
+description:
+  PypeScript is a silly little pipeline language that transpiles to JavaScript
+
 -- URL for the project homepage or repository.
-homepage: https://github.com/ethmarks/pypescript
+homepage: https://pypescript.ethmarks.com/
 -- The license under which the package is released.
 license: MIT
 -- The file containing the license text.
