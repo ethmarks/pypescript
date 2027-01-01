@@ -2,28 +2,7 @@
 
 PypeScript is a silly little pipeline language that transpiles to JavaScript
 
-```pype
-$factorial <| nats >> product
-
-$choose <| {
-  $k <| it
-  that <| {
-    $denominator
-    <| it
-    |> ($k |> sub) 
-    |> $factorial 
-    |> ($k |> $factorial |> mul) 
-
-    it 
-    |> $factorial
-    |> ($denominator |> div)
-    |> that
-  }
-}
-
-52 |> (5 |> $choose) |> print
-% 2598960
-```
+![screenshot of some PypeScript code to compute '52 choose 5'](./.github/cards_screenshot.png)
 
 ## Installation
 
@@ -61,5 +40,19 @@ pypescript < code.pype | node
 
 ## Guide
 
-See the [PypeScript docs](https://pypescript.ethmarks.com/) for info about
-PypeScript's syntax and builtins.
+See the [PypeScript docs](https://pypescript.ethmarks.com/) for a bunch of info
+about PypeScript's syntax and builtins.
+
+![screenshot of some PypeScript code to compute the 15th Fibonacci number](./.github/fib_screenshot.png)
+
+## Tech Stack
+
+> [!NOTE]
+> If you want a bunch more detail, check out the
+> [About page](https://pypescript.ethmarks.com/about/) on the PypeScript site.
+
+- Transpiler: Haskell with a recursive descent parser
+- Builtins: JavaScript with all the docs written as JSDoc comments
+- Site: [Lume](https://lume.land/) and TypeScript
+- Grammar: Tree-sitter, you can see my repo here:
+  [tree-sitter-pypescript](https://github.com/ethmarks/tree-sitter-pypescript)
